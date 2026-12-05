@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Unified Field</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+    <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+    <style>
+      :root{
+        color-scheme:dark;
+        --bg:#0B0B0C; --bg2:#121214; --surface:#17171A; --surface2:#222228;
+        --ink:#F5F1E6; --muted:#C9C2B2; --line:#2F2F36;
+        --blue:#E3A81C; --blue-strong:#F2C94C; --blue-soft:#2E2410;
+        --gold:#E3A81C; --gold-bright:#F2C94C; --gold-soft:#2E2410;
+        --danger:#F2B8B5; --ok:#7BD8A4;
+        --shadow:0 10px 30px rgba(0,0,0,.55);
+        --radius:14px;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px;line-height:1.5}
+      h1,h2,h3{font-family:"Montserrat",sans-serif;line-height:1.15;margin:0}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+      button{font:inherit;cursor:pointer}
+      a{color:var(--blue)}
+      .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+      /* Barra de navegación */
+      .topnav{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:2px solid var(--gold-bright);box-shadow:0 2px 12px rgba(0,0,0,.5)}
+      .topnav-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+      .marca{font-family:"Montserrat",sans-serif;font-weight:900;font-size:21px;letter-spacing:-.3px;color:var(--ink);text-decoration:none;padding:6px 4px;margin-right:6px;white-space:nowrap}
+      .marca .dorado{color:var(--gold)}
+      .topnav nav{display:flex;flex-wrap:wrap;gap:4px}
+      .topnav nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+      .topnav nav a:hover,.topnav nav a:focus-visible{background:var(--blue-soft)}
+      .topnav .buscador{margin-left:auto;flex:1 1 220px;max-width:340px}
+      .buscador input{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit}
+      .buscador input:focus{outline:2px solid var(--blue);outline-offset:1px}
+
+      /* Hero */
+      .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:30px 0 10px}
+      .hero h1{font-size:clamp(30px,4.5vw,44px);font-weight:900;letter-spacing:-.5px}
+      .hero h1 .dorado{color:var(--gold)}
+      .hero p{color:var(--muted);font-size:19px;margin:14px 0 20px;max-width:34em}
+      .hero-img{border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+      .hero-img img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:3/2}
+      .cta-row{display:flex;flex-wrap:wrap;gap:10px}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1.5px solid transparent;padding:10px 18px;font-weight:700;text-decoration:none;min-height:48px;background:var(--surface2);color:var(--ink)}
+      .btn-primario{background:var(--gold-bright);color:#1A1400;border-color:transparent}
+      .btn-dorado{background:var(--gold-bright);color:#1A1400}
+      .btn-borde{border-color:var(--line);background:var(--surface)}
+      .btn-chico{min-height:44px;padding:8px 13px;border-radius:10px;font-size:15.5px}
+      .btn:hover{filter:brightness(1.07)}
+      .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+      .cifras{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}
+      .cifras div strong{display:block;font-family:"Montserrat",sans-serif;font-size:24px;color:var(--gold-bright)}
+      .cifras div span{color:var(--muted);font-size:15px}
+
+      /* Reproductor */
+      .reproductor{margin:26px 0 6px;background:#0F0F11;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid #3D3112}
+      .pantalla{position:relative;aspect-ratio:16/9;background:#000}
+      .pantalla video,.pantalla iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+      .pantalla-vacia{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#D8D2C2;text-align:center;padding:20px}
+      .pantalla-vacia strong{font-family:"Montserrat",sans-serif;font-size:22px;color:#fff}
+      .pantalla-respaldo{position:absolute;inset:0;display:flex;align-items:center;gap:18px;background:#0B0B0D;padding:20px;overflow:auto}
+      .pantalla-respaldo img{height:100%;max-height:240px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;flex:none}
+      .respaldo-txt{display:flex;flex-direction:column;gap:10px;align-items:flex-start;color:#D8D2C2;min-width:0}
+      .respaldo-txt strong{font-family:"Montserrat",sans-serif;font-size:21px;color:#fff}
+      .respaldo-txt span{font-size:15px;line-height:1.45}
+      .respaldo-btns{display:flex;flex-wrap:wrap;gap:8px}
+      @media (max-width:560px){.pantalla-respaldo img{display:none}.respaldo-txt strong{font-size:18px}.respaldo-txt span{font-size:14px}}
+      .rep-info{padding:16px 18px;color:#EDE8D8}
+      .rep-info h2{font-size:22px;color:#fff}
+      .rep-meta{color:#B8B0A0;font-size:15px;margin-top:2px}
+      .rep-url{margin-top:10px;background:#121214;border:1px solid #2F2F36;border-radius:10px;padding:9px 12px;font-size:13.5px;word-break:break-all;color:#D8D2C2}
+      .rep-url b{color:var(--gold-bright)}
+      .rep-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+      .rep-acciones .btn{background:#222228;color:#F5F1E6;border-color:#2F2F36}
+      .rep-acciones .btn-dorado{background:var(--gold-bright);color:#1A1400;border-color:transparent}
+      .rep-estado{margin-top:10px;font-size:15px;color:#F5C86B;min-height:1.4em}
+
+      /* Secciones y tarjetas */
+      section.bloque{padding:30px 0 6px;scroll-margin-top:84px}
+      .bloque-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px}
+      .bloque-cab h2{font-size:27px;font-weight:800}
+      .bloque-cab .conteo{color:var(--gold);font-weight:700}
+      .bloque-sub{color:var(--muted);margin:0 0 16px;max-width:62em}
+      .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+      .rejilla-compacta{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+      .tarjeta{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+      .tarjeta h3{font-size:18.5px;font-weight:700}
+      .tarjeta .desc{color:var(--muted);font-size:15px;margin:0;flex:1}
+      .etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+      .etiqueta{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue-strong)}
+      .etiqueta.dorada{background:var(--gold-soft);color:var(--gold)}
+      .etiqueta.editada{background:var(--gold-bright);color:#1A1400}
+      .tarjeta .url-vista{font-size:12.5px;color:var(--muted);word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:6px 8px}
+      .acciones{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+      .btn-fav[aria-pressed="true"]{background:var(--gold-bright);color:#1A1400;border-color:transparent}
+      .btn-quitar{color:var(--danger)}
+      .vacio{border:1.5px dashed var(--line);border-radius:var(--radius);padding:22px;color:var(--muted);text-align:center;background:var(--surface)}
+
+      /* Pósters de películas */
+      .poster{border-radius:10px;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff;background:linear-gradient(155deg,hsl(var(--h) 62% 44%),hsl(calc(var(--h) + 45) 68% 22%));position:relative;overflow:hidden}
+      .poster::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 12%,rgba(255,255,255,.28),transparent 42%)}
+      .poster .p-titulo{font-family:"Montserrat",sans-serif;font-weight:900;font-size:23px;line-height:1.1;position:relative;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+      .poster .p-datos{position:relative;font-size:13.5px;font-weight:700;opacity:.92;margin-top:4px}
+      .poster-img{border-radius:10px;overflow:hidden;aspect-ratio:2/3;background:var(--surface2)}
+      .poster-img img{display:block;width:100%;height:100%;object-fit:cover}
+      .serie-cab{display:flex;gap:12px;align-items:center}
+      .serie-cab img{width:52px;height:78px;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}
+
+      /* Chips de categoría */
+      .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+      .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600;min-height:44px}
+      .chip[aria-pressed="true"]{background:var(--gold-bright);border-color:var(--gold-bright);color:#1A1400}
+
+      /* Cargador de listas */
+      .cargador{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+      .cargador label{font-weight:700;display:flex;flex-direction:column;gap:5px;font-size:15px}
+      .cargador select{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:48px}
+      .cargador .nota{flex:1 1 260px;color:var(--muted);font-size:15px;margin:0}
+
+      /* Series / episodios */
+      .episodios{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+      .episodio{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+      .episodio .ep-titulo{flex:1 1 150px;font-weight:600;font-size:15.5px}
+      .episodio .ep-num{font-family:"Montserrat",sans-serif;font-weight:800;color:var(--gold);font-size:14px}
+
+      /* Formularios */
+      .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      .form-grid .ancho{grid-column:1/-1}
+      .campo{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15.5px}
+      .campo input,.campo select,.campo textarea{padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+      .campo .ayuda{font-weight:400;color:var(--muted);font-size:14px}
+      .form-acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+      .alcance{color:var(--muted);font-size:14.5px}
+
+      /* Modal de edición */
+      .modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:0}
+      .modal-fondo.abierto{display:flex}
+      .modal{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px}
+      @media (min-width:640px){ .modal-fondo{align-items:center;padding:18px} .modal{border-radius:20px} }
+      .modal h2{font-size:22px;margin-bottom:4px}
+      .modal .url-actual{font-size:13.5px;word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;color:var(--muted)}
+      .modal .url-actual b{color:var(--ink)}
+
+      .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#17171A;color:#fff;padding:13px 20px;border-radius:12px;border:1px solid var(--gold-bright);font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:90;max-width:min(92vw,560px);text-align:center;box-shadow:var(--shadow)}
+      .toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+
+      footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:15px}
+      .oculto{display:none!important}
+
+      @media (max-width:760px){
+        .hero{grid-template-columns:1fr;padding-top:20px}
+        .hero-img{order:-1}
+        .form-grid{grid-template-columns:1fr}
+        .topnav .buscador{max-width:none;flex:1 1 100%;order:2}
+        .rejilla{grid-template-columns:1fr 1fr;gap:11px}
+        .rejilla-compacta{grid-template-columns:1fr 1fr}
+        .tarjeta{padding:12px}
+        .poster .p-titulo{font-size:18px}
+      }
+      @media (max-width:430px){
+        .rejilla,.rejilla-compacta{grid-template-columns:1fr}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topnav">
+      <div class="wrap topnav-in">
+        <a class="marca" href="#reproductor">Unified <span class="dorado">Field</span></a>
+        <nav aria-label="Secciones">
+          <a href="#tv">TV en vivo</a>
+          <a href="#peliculas">Películas</a>
+          <a href="#series">Series</a>
+          <a href="#externos">Reproductores externos</a>
+          <a href="#favoritos">Favoritos</a>
+          <a href="#clave">Clave de Vimeus</a>
+          <a href="#agregar">Agregar</a>
+        </nav>
+        <div class="buscador">
+          <input id="buscador" type="search" placeholder="Buscar canal, película o serie…" aria-label="Buscar en todo el catálogo" />
+        </div>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1>Cine y TV para <span class="dorado">toda la familia</span></h1>
+          <p>Canales en vivo en español —con los destacados de México primero—, películas y cortos de cine abierto, y los reproductores externos de siempre, en un solo lugar y con cada enlace a la vista para poder corregirlo cuando cambie.</p>
+          <div class="cta-row">
+            <a class="btn btn-primario" href="#tv">Ver TV en vivo</a>
+            <a class="btn btn-borde" href="#peliculas">Ver películas</a>
+            <a class="btn btn-borde" href="#agregar">Agregar un enlace</a>
+          </div>
+          <div class="cifras" aria-label="Contenido del catálogo">
+            <div><strong id="cifra-canales">–</strong><span>canales destacados</span></div>
+            <div><strong id="cifra-peliculas">–</strong><span>películas y cortos</span></div>
+            <div><strong id="cifra-series">–</strong><span>series</span></div>
+            <div><strong id="cifra-externos">–</strong><span>reproductores externos</span></div>
+          </div>
+        </div>
+        <div class="hero-img">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=" alt="Ilustración de una familia en su sala viendo una película en la televisión, en tonos azules y dorados" />
+        </div>
+      </div>
+
+      <div class="reproductor" id="reproductor">
+        <div class="pantalla">
+          <div class="pantalla-vacia" id="pantalla-vacia">
+            <strong>¿Qué vemos hoy?</strong>
+            <span>Toca «Reproducir» en cualquier canal, película o episodio y aparecerá aquí.</span>
+          </div>
+          <video id="video" controls playsinline class="oculto"></video>
+          <iframe id="marco" class="oculto" title="Reproductor externo" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+          <div class="pantalla-respaldo oculto" id="pantalla-respaldo">
+            <img id="respaldo-poster" alt="" />
+            <div class="respaldo-txt">
+              <strong id="respaldo-titulo">Reproductor bloqueado</strong>
+              <span>El marco del reproductor quedó bloqueado por una política de seguridad (CSP) del servicio que hospeda esta página: pasa igual en la app y en el enlace público abierto en Chrome, porque la política viaja con la página. No es un bloqueo de Vimeus — su reproductor sí permite incrustarse en otros sitios — y no se puede quitar desde el código de esta página. Para verla ahora, toca «Abrir el reproductor»: se abre con tu clave ya incluida. O intenta la fuente directa aquí mismo: si aparece la comprobación «Verify» de la fuente, tócala y el video empieza en esta misma pantalla.</span>
+              <div class="respaldo-btns">
+                <button class="btn btn-primario" id="respaldo-abrir" type="button">▶ Abrir el reproductor</button>
+                <button class="btn btn-borde" id="respaldo-directa" type="button">Intentar la fuente directa aquí</button>
+                <button class="btn btn-borde" id="respaldo-reintentar" type="button">Reintentar aquí</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rep-info">
+          <h2 id="rep-titulo">Reproductor</h2>
+          <div class="rep-meta" id="rep-meta">Nada en reproducción todavía.</div>
+          <div class="rep-url oculto" id="rep-url"></div>
+          <div class="rep-acciones">
+            <button class="btn btn-chico btn-dorado oculto" id="rep-editar" type="button">✎ Editar URL</button>
+            <button class="btn btn-chico oculto" id="rep-externo" type="button">Abrir en su sitio</button>
+            <button class="btn btn-chico oculto" id="rep-alt" type="button">Probar con la fuente directa</button>
+            <button class="btn btn-chico oculto" id="rep-cast" type="button">Transmitir a la TV</button>
+            <button class="btn btn-chico oculto" id="rep-detener" type="button">Detener</button>
+          </div>
+          <div class="rep-estado" id="rep-estado" role="status"></div>
+        </div>
+      </div>
+
+      <section class="bloque" id="tv">
+        <div class="bloque-cab"><h2>TV en vivo</h2><span class="conteo" id="conteo-tv"></span></div>
+        <p class="bloque-sub">Canales en español con señal pública por HTTPS, tomados de la lista abierta de IPTV-org: primero los de México y después otras señales latinas. Abajo puedes cargar la lista completa de México u otro país: trae cientos de canales más.</p>
+        <div class="chips" id="chips" role="group" aria-label="Filtrar canales por categoría"></div>
+        <div class="rejilla" id="rejilla-tv"></div>
+        <div class="cargador" style="margin-top:18px">
+          <label>Lista completa por país
+            <select id="pais">
+              <option value="mx" selected>México</option>
+              <option value="es">España</option>
+              <option value="us">Estados Unidos</option>
+              <option value="ar">Argentina</option>
+              <option value="co">Colombia</option>
+              <option value="cl">Chile</option>
+              <option value="pe">Perú</option>
+            </select>
+          </label>
+          <button class="btn btn-primario" id="cargar-lista" type="button">Cargar lista completa</button>
+          <p class="nota" id="nota-lista">Se cargan solo señales HTTPS y sin repetir las que ya están en destacados. Las señales son de cada canal; alguna puede fallar si su dueño la mueve, y en ese caso su URL se puede editar.</p>
+        </div>
+        <div class="bloque-cab oculto" id="cab-lista"><h2 style="font-size:22px">Lista completa</h2><span class="conteo" id="conteo-lista"></span></div>
+        <div class="rejilla rejilla-compacta" id="rejilla-lista"></div>
+      </section>
+
+      <section class="bloque" id="peliculas">
+        <div class="bloque-cab"><h2>Películas</h2><span class="conteo" id="conteo-peliculas"></span></div>
+        <p class="bloque-sub">Cine abierto de la Blender Foundation y los títulos de tu biblioteca familiar en Vimeus y VideoApp, que se reproducen en su reproductor externo. Los de Vimeus usan la clave guardada en el ajuste «Clave de Vimeus» de esta página. Cada tarjeta muestra su URL actual (sin la clave) y permite corregirla con «Editar URL».</p>
+        <div class="rejilla" id="rejilla-peliculas"></div>
+      </section>
+
+      <section class="bloque" id="series">
+        <div class="bloque-cab"><h2>Series</h2><span class="conteo" id="conteo-series"></span></div>
+        <p class="bloque-sub">Series por episodios; las de Vimeus y Uqload se reproducen en su reproductor externo. La URL de cada episodio se edita por separado, igual que en las películas.</p>
+        <div class="rejilla" id="rejilla-series"></div>
+      </section>
+
+      <section class="bloque" id="externos">
+        <div class="bloque-cab"><h2>Reproductores externos</h2><span class="conteo" id="conteo-externos"></span></div>
+        <p class="bloque-sub">Plataformas gratuitas que se abren en su propio sitio. Aquí también aparecen los canales y enlaces que agregues con tipo «Externo». Si una dirección cambia, corrígela con «Editar enlace».</p>
+        <div class="rejilla" id="rejilla-externos"></div>
+      </section>
+
+      <section class="bloque" id="favoritos">
+        <div class="bloque-cab"><h2>Favoritos de la familia</h2><span class="conteo" id="conteo-favoritos"></span></div>
+        <p class="bloque-sub">Marca cualquier canal, película o episodio con el botón «Favorito» y quedará reunido aquí.</p>
+        <div class="rejilla" id="rejilla-favoritos"></div>
+        <div class="vacio" id="vacio-favoritos">Todavía no hay favoritos. Toca «Favorito» en lo que más vean en casa.</div>
+      </section>
+
+      <section class="bloque" id="clave">
+        <div class="bloque-cab"><h2>Clave de Vimeus</h2></div>
+        <p class="bloque-sub">Las películas y series de Vimeus necesitan la clave de la cuenta familiar. Escríbela una sola vez en cada celular o TV: queda guardada únicamente en el navegador de ese aparato y se usa solo al momento de reproducir. Sin la clave, ese contenido no se puede abrir; los demás enlaces (VideoApp, Uqload, canales y cine de Blender) no la necesitan.</p>
+        <div class="panel">
+          <form id="form-clave">
+            <div class="form-grid">
+              <label class="campo ancho">Clave de Vimeus (view_key)
+                <input id="clave-input" type="password" autocomplete="off" placeholder="Pega aquí la clave de Vimeus" />
+                <span class="ayuda" id="clave-estado">Todavía no hay una clave guardada en este aparato.</span>
+              </label>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-primario" type="button" id="clave-guardar">Guardar clave en este aparato</button>
+              <button class="btn btn-borde" type="button" id="clave-mostrar">Mostrar</button>
+              <button class="btn btn-borde btn-quitar" type="button" id="clave-borrar">Borrar clave</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="bloque" id="agregar">
+        <div class="bloque-cab"><h2>Agregar al catálogo</h2></div>
+        <p class="bloque-sub">Agrega un canal, una película, un episodio o un enlace externo nuevo. Solo se aceptan direcciones HTTPS.</p>
+        <div class="panel">
+          <form id="form-agregar">
+            <div class="form-grid">
+              <label class="campo">Tipo de contenido
+                <select id="add-tipo-contenido">
+                  <option value="canal">Canal de TV</option>
+                  <option value="pelicula">Película</option>
+                  <option value="serie">Serie (primer episodio)</option>
+                  <option value="externo">Enlace externo</option>
+                </select>
+              </label>
+              <label class="campo">Tipo de fuente
+                <select id="add-tipo-fuente">
+                  <option value="hls">Señal en vivo / video HLS (.m3u8)</option>
+                  <option value="mp4">Archivo de video (.mp4)</option>
+                  <option value="externo">Reproductor externo (se abre en su sitio o marco)</option>
+                </select>
+              </label>
+              <label class="campo ancho">Título
+                <input id="add-titulo" type="text" required maxlength="90" placeholder="Ej. Canal familiar" />
+              </label>
+              <label class="campo">Categoría
+                <input id="add-categoria" type="text" maxlength="30" placeholder="Ej. Noticias, Infantil, Cine…" />
+              </label>
+              <label class="campo">Descripción (opcional)
+                <input id="add-desc" type="text" maxlength="140" placeholder="Una línea sobre el contenido" />
+              </label>
+              <label class="campo ancho">URL (debe empezar con https://)
+                <input id="add-url" type="url" required placeholder="https://…" />
+                <span class="ayuda">Para un canal HLS pega la dirección .m3u8; para externo, la dirección de la página o del reproductor. Si el enlace de Vimeus trae clave (view_key), se quita al guardar y se agrega sola al reproducir.</span>
+              </label>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-primario" type="button" id="add-guardar">Agregar</button>
+              <span class="alcance">Lo que agregues o edites queda en esta sesión de la página. Para conservarlo, descarga el respaldo de abajo y vuelve a importarlo cuando lo necesites.</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h3 style="font-size:19px;margin-bottom:6px">Respaldo del catálogo familiar</h3>
+          <p class="alcance" style="margin:0 0 6px">El respaldo guarda tus favoritos, tus URL corregidas y todo lo que hayas agregado, en un archivo que queda en tu equipo.</p>
+          <div class="form-acciones">
+            <button class="btn btn-dorado" id="exportar" type="button">Descargar respaldo (.json)</button>
+            <label class="btn btn-borde" for="importar-archivo" style="cursor:pointer">Importar respaldo</label>
+            <input id="importar-archivo" type="file" accept=".json,application/json" class="oculto" />
+            <button class="btn btn-borde btn-quitar" id="restablecer" type="button">Restablecer catálogo original</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>Fuentes: lista pública de canales de <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">IPTV-org</a> y películas de cine abierto de la <a href="https://www.blender.org/about/projects/" target="_blank" rel="noopener">Blender Foundation</a>. Cada señal pertenece a su dueño y puede cambiar sin aviso; por eso cada tarjeta muestra su URL y permite editarla.</p>
+      </footer>
+    </main>
+
+    <div class="modal-fondo" id="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal">
+        <h2 id="modal-titulo">Editar URL</h2>
+        <p class="alcance" id="modal-sub"></p>
+        <form id="form-editar">
+          <div class="form-grid" style="grid-template-columns:1fr">
+            <div class="campo">URL actual
+              <div class="url-actual" id="modal-url-actual"></div>
+            </div>
+            <label class="campo">Título
+              <input id="edit-titulo" type="text" maxlength="90" />
+            </label>
+            <label class="campo">Nueva URL (https://)
+              <input id="edit-url" type="url" required placeholder="https://…" />
+              <span class="ayuda">Al guardar, la tarjeta quedará marcada como «URL editada» y el reproductor usará la nueva dirección. Si pegas un enlace de Vimeus con clave (view_key), la clave se quita al guardar: se agrega sola al reproducir, desde el ajuste «Clave de Vimeus».</span>
+            </label>
+          </div>
+          <div class="form-acciones">
+            <button class="btn btn-primario" type="button" id="edit-guardar">Guardar cambios</button>
+            <button class="btn btn-borde" id="edit-restablecer" type="button">Restablecer URL original</button>
+            <button class="btn btn-borde" id="edit-cancelar" type="button">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      /* ============ Catálogo base (fuentes públicas, HTTPS) ============ */
+      var CANALES = [
+        {id:"ch-aztecauno", titulo:"Azteca Uno +1", categoria:"General", tipo:"hls", url:"https://azt-oo.otteravision.com/out/v1/da53d7d388be437e92bf8f464018eb48/index.m3u8", desc:"Señal de Azteca Uno con una hora de diferencia."},
+        {id:"ch-imagen", titulo:"Imagen TV", categoria:"General", tipo:"hls", url:"https://igd-it-runtime.otteravision.com/igd/it/it.m3u8", desc:"Programación nacional de Imagen Televisión."},
+        {id:"ch-once", titulo:"Canal Once", categoria:"General", tipo:"hls", url:"https://vivo.canaloncelive.tv/securepkgr3/oncemexico/playlist.m3u8", desc:"El canal público del IPN: cultura, noticias y series."},
+        {id:"ch-estrella", titulo:"Estrella TV", categoria:"General", tipo:"hls", url:"https://estrellatv-oando.amagi.tv/playlist.m3u8", desc:"Entretenimiento en español."},
+        {id:"ch-mexiquense", titulo:"Mexiquense TV", categoria:"General", tipo:"hls", url:"https://5e50264bd6766.streamlock.net/mexiquense/videomexiquense/playlist.m3u8", desc:"Televisión pública del Estado de México."},
+        {id:"ch-multimedios-mty", titulo:"Multimedios Monterrey", categoria:"General", tipo:"hls", url:"https://mdstrm.com/live-stream-playlist/57b4dbf5dbbfc8f16bb63ce1.m3u8", desc:"La señal de Monterrey, Nuevo León."},
+        {id:"ch-adn40", titulo:"ADN 40", categoria:"Noticias", tipo:"hls", url:"https://mdstrm.com/live-stream-playlist/60b578b060947317de7b57ac.m3u8", desc:"Noticias todo el día, de TV Azteca."},
+        {id:"ch-milenio", titulo:"Milenio Televisión", categoria:"Noticias", tipo:"hls", url:"https://jmp2.uk/plu-652e922db4b047000825f975.m3u8", desc:"Noticias y análisis de Grupo Milenio."},
+        {id:"ch-estrella-news", titulo:"Estrella News", categoria:"Noticias", tipo:"hls", url:"https://estrella-news-oando.amagi.tv/playlist.m3u8", desc:"Noticias en español las 24 horas."},
+        {id:"ch-itv-deportes", titulo:"ITV Deportes", categoria:"Deportes", tipo:"hls", url:"https://thm-it-roku.otteravision.com/thm/it/it.m3u8", desc:"Deporte en vivo y repeticiones."},
+        {id:"ch-mytime", titulo:"MyTime Movie Network", categoria:"Cine", tipo:"hls", url:"https://appletree-mytime-samsungmexico.amagi.tv/playlist.m3u8", desc:"Películas para ver en familia, todo el día."},
+        {id:"ch-popcorn", titulo:"Popcorn Central", categoria:"Cine", tipo:"hls", url:"https://oly-ftvpc.otteravision.com/oly/ftvpc/ftvpc.m3u8", desc:"Canal de cine continuo."},
+        {id:"ch-chavo", titulo:"El Chavo TV", categoria:"Infantil", tipo:"hls", url:"https://183.giatvcdn.com/giatvplayout7/giatv-211465/playlist.m3u8", desc:"La vecindad del Chavo, episodio tras episodio."},
+        {id:"ch-nickjr", titulo:"Nick Jr. Latinoamérica", categoria:"Infantil", tipo:"hls", url:"https://streaming.onnethn.com/NICK_JR/playlist.m3u8", desc:"Caricaturas para los más pequeños."},
+        {id:"ch-bitme", titulo:"bitMe", categoria:"Entretenimiento", tipo:"hls", url:"https://cablered.iptvperu.tv:1936/cablered/bitme-srt_new/playlist.m3u8", desc:"Anime, videojuegos y cultura geek."}
+      ];
+      var PELICULAS = [
+        {id:"mv-avengers-ultron", titulo:"Avengers: Era de Ultrón", categoria:"Superhéroes", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=99861", desc:"Los Vengadores se reúnen para enfrentar a Ultrón. Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 99861", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:212},
+        {id:"mv-spiderman-bnd", titulo:"Spider-Man: Brand New Day", categoria:"Superhéroes", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=969681", desc:"En Vimeus aparece como «Spider-Man: Un nuevo día». Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 969681", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:4}
+      ,
+        {id:"mv-t1368337", titulo:"La Odisea", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=1368337", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 1368337", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:22},
+        {id:"mv-t10625", titulo:"Chicas Pesadas (2004)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=10625", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 10625", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:315},
+        {id:"mv-va335796", titulo:"Ouija: el origen del mal 2016", categoria:"VideoApp", tipo:"externo", url:"https://videoapp.zip/e/movie/335796", desc:"Se reproduce con el reproductor externo de VideoApp.", datos:"Película · VideoApp · TMDB 335796", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:29},
+        {id:"mv-t299536", titulo:"Avengers: Infinity War", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=299536", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 299536", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:259},
+        {id:"mv-t9763", titulo:"!Goool¡ La Película", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=9763", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 9763", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:270},
+        {id:"mv-t9815", titulo:"!Goool¡ 2 Viviendo el sueño", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=9815", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 9815", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:214},
+        {id:"mv-t986056", titulo:"Thunderbolts", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=986056", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 986056", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:258},
+        {id:"mv-va299534", titulo:"Vengadores: Endgame (2019)", categoria:"VideoApp", tipo:"externo", url:"https://videoapp.zip/e/movie/299534", desc:"Se reproduce con el reproductor externo de VideoApp.", datos:"Película · VideoApp · TMDB 299534", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:184},
+        {id:"mv-t1038392", titulo:"Expediente Warren: El último rito", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=1038392", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 1038392", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:26},
+        {id:"mv-t49026", titulo:"Batman: el caballero de la noche asciende", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=49026", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 49026", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:56},
+        {id:"mv-va354912", titulo:"Coco", categoria:"VideoApp", tipo:"externo", url:"https://videoapp.zip/e/movie/354912", desc:"Se reproduce con el reproductor externo de VideoApp.", datos:"Película · VideoApp · TMDB 354912", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:208},
+        {id:"mv-t120", titulo:"El señor de los anillos: La comunidad del anillo (2001)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=120", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 120", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:309},
+        {id:"mv-t121", titulo:"El señor de los anillos: Las dos torres (2002)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=121", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 121", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:184},
+        {id:"mv-t122", titulo:"El señor de los anillos: El retorno del rey (2003)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=122", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 122", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:141},
+        {id:"mv-t13", titulo:"Forrest Gump (1994)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=13", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 13", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:250},
+        {id:"mv-t516486", titulo:"Greyhound: Enemigos bajo el mar", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=516486", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 516486", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:319},
+        {id:"mv-t503314", titulo:"Dragon Ball Super: Broly", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=503314", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 503314", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:143},
+        {id:"mv-t350", titulo:"El diablo viste a la moda", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=350", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 350", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:310},
+        {id:"mv-t1314481", titulo:"El diablo viste a la moda 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=1314481", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 1314481", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:152},
+        {id:"mv-t10195", titulo:"Thor", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=10195", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 10195", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:263},
+        {id:"mv-t284053", titulo:"Thor: Ragnarok", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=284053", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 284053", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:64},
+        {id:"mv-t616037", titulo:"Thor: Love and Thunder", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=616037", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 616037", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:90},
+        {id:"mv-t76338", titulo:"Thor: el mundo oscuro", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=76338", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 76338", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:190},
+        {id:"mv-t296096", titulo:"Yo antes de ti", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=296096", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 296096", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:87},
+        {id:"mv-t767", titulo:"Harry Potter y el misterio del príncipe", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=767", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 767", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:133},
+        {id:"mv-t674", titulo:"Harry Potter y el cáliz de fuego", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=674", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 674", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:342},
+        {id:"mv-t673", titulo:"Harry Potter y el prisionero de Azkaban", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=673", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 673", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:133},
+        {id:"mv-t672", titulo:"Harry Potter y la cámara secreta", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=672", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 672", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:66},
+        {id:"mv-t675", titulo:"Harry Potter y la orden del Fénix", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=675", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 675", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:127},
+        {id:"mv-t671", titulo:"Harry Potter y la piedra filosofal", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=671", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 671", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:110},
+        {id:"mv-t771", titulo:"Mi pobre angelito", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=771", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 771", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:313},
+        {id:"mv-t772", titulo:"Mi pobre angelito 2: Perdido en Nueva York", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=772", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 772", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:305},
+        {id:"mv-t310307", titulo:"Hambre de poder (The Founder)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=310307", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 310307", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:91},
+        {id:"mv-t27205", titulo:"El origen", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=27205", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 27205", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:163},
+        {id:"mv-t490132", titulo:"Green Book: Una Amistad sin Fronteras", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=490132", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 490132", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:117},
+        {id:"mv-t105", titulo:"Volver al futuro", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=105", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 105", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:234},
+        {id:"mv-t165", titulo:"Volver al futuro II", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=165", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 165", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:22},
+        {id:"mv-t196", titulo:"Volver al futuro III", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=196", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 196", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:35},
+        {id:"mv-t497", titulo:"La milla verde (Milagros inseperados)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=497", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 497", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:94},
+        {id:"mv-t14574", titulo:"El niño con el pijama de rayas", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=14574", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 14574", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:196},
+        {id:"mv-t16869", titulo:"Bastardos sin gloria", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=16869", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 16869", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:193},
+        {id:"mv-t10585", titulo:"Chucky: El muñeco diabólico", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=10585", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 10585", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:120},
+        {id:"mv-t11186", titulo:"Chucky: el muñeco diabólico 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=11186", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 11186", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:234},
+        {id:"mv-t11187", titulo:"Chucky: el muñeco diabólico 3", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=11187", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 11187", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:235},
+        {id:"mv-t637", titulo:"La vida es bella", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=637", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 637", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:217},
+        {id:"mv-t615", titulo:"La pasión de Cristo", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=615", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 615", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:200},
+        {id:"mv-t109418", titulo:"Son como niños 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=109418", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 109418", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:32},
+        {id:"mv-t12153", titulo:"¿... Y dónde están las rubias?", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=12153", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 12153", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:228},
+        {id:"mv-t18785", titulo:"¿Qué Pasó Ayer?", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=18785", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 18785", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:125},
+        {id:"mv-t45243", titulo:"¿Qué Pasó Ayer? Parte II", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=45243", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 45243", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:153},
+        {id:"mv-t109439", titulo:"¿Qué Pasó Ayer? Parte III", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=109439", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 109439", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:136},
+        {id:"mv-t138832", titulo:"¿Quién *&$%! son los Miller?", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=138832", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 138832", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:247},
+        {id:"mv-t808", titulo:"Shrek", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=808", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 808", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:179},
+        {id:"mv-t809", titulo:"Shrek 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=809", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 809", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:261},
+        {id:"mv-t810", titulo:"Shrek Tercero", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=810", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 810", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:275},
+        {id:"mv-t10192", titulo:"Shrek 4: Para Siempre", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=10192", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 10192", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:58},
+        {id:"mv-t1016084", titulo:"Blackberry: El Inicio De La Historia", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=1016084", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 1016084", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:200},
+        {id:"mv-t157336", titulo:"Interestelar (la mejor película de la historia)", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=157336", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 157336", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:217},
+        {id:"mv-t106646", titulo:"El Lobo de Wall Street", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=106646", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 106646", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:73},
+        {id:"mv-t557", titulo:"El hombre araña", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=557", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 557", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:24},
+        {id:"mv-t558", titulo:"El hombre araña 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=558", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 558", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:346},
+        {id:"mv-t559", titulo:"El hombre araña 3", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=559", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 559", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:347},
+        {id:"mv-t9291", titulo:"Golpe Bajo: El Juego Final", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=9291", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 9291", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:112},
+        {id:"mv-t9799", titulo:"Rápido y furioso", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=9799", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 9799", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:225},
+        {id:"mv-t584", titulo:"Más rápido, más furioso", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=584", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 584", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:148},
+        {id:"mv-t9615", titulo:"Rápido y furioso: Reto Tokio", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=9615", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 9615", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:195},
+        {id:"mv-t13804", titulo:"Rápidos y furiosos 4", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=13804", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 13804", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:329},
+        {id:"mv-t51497", titulo:"Rápidos y Furiosos: 5in Control", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=51497", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 51497", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:260},
+        {id:"mv-t82992", titulo:"Rápidos y furiosos 6", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=82992", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 82992", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:331},
+        {id:"mv-t168259", titulo:"Rápidos y Furiosos 7", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=168259", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 168259", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:300},
+        {id:"mv-t337339", titulo:"Rápidos y furiosos 8", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=337339", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 337339", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:333},
+        {id:"mv-t385128", titulo:"Rápidos y furiosos 9", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=385128", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 385128", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:334},
+        {id:"mv-t758323", titulo:"El Exorcista del Papa", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=758323", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 758323", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:84},
+        {id:"mv-t6479", titulo:"Soy Leyenda", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=6479", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 6479", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:3},
+        {id:"mv-t457799", titulo:"Ted Bundy: Durmiendo con el asesino", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=457799", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 457799", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:55},
+        {id:"mv-t72105", titulo:"Ted", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=72105", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 72105", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:75},
+        {id:"mv-t214756", titulo:"Ted 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=214756", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 214756", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:37},
+        {id:"mv-t98", titulo:"Gladiador", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=98", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 98", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:63},
+        {id:"mv-t453", titulo:"Una Mente Brillante", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=453", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 453", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:46},
+        {id:"mv-t9820", titulo:"Juego de gemelas", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=9820", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 9820", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:95},
+        {id:"mv-t8966", titulo:"Crepúsculo", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=8966", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 8966", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:264},
+        {id:"mv-t50619", titulo:"Crepúsculo: Amanecer - Parte 1", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=50619", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 50619", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:18},
+        {id:"mv-t50620", titulo:"Crepúsculo: Amanecer - Parte 2", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=50620", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 50620", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:19},
+        {id:"mv-t24021", titulo:"Crepúsculo: Eclipse", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=24021", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 24021", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:193},
+        {id:"mv-t18239", titulo:"Crepúsculo: Luna nueva", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=18239", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 18239", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:219},
+        {id:"mv-t284052", titulo:"Doctor Strange: Hechicero supremo", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=284052", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 284052", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:272},
+        {id:"mv-t453395", titulo:"Doctor Strange en el multiverso de la locura", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=453395", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 453395", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:283},
+        {id:"mv-t22881", titulo:"Un sueño posible", categoria:"Vimeus", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/movie?tmdb=22881", desc:"Se reproduce con el reproductor externo de Vimeus.", datos:"Película · Vimeus · TMDB 22881", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", h:344}
+      ];
+      var SERIES = [
+        {id:"sr-better-call-saul", titulo:"Better Call Saul", categoria:"Drama", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", desc:"La historia de Jimmy McGill antes de convertirse en Saul Goodman. Se reproduce con el reproductor externo de Vimeus.", episodios:[
+          {id:"sr-bcs-t1e1", titulo:"Temporada 1 · Episodio 1", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=1"},
+          {id:"sr-bcs-t1e2", titulo:"Temporada 1 · Episodio 2 · Mijo", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=2"},
+          {id:"sr-bcs-t1e3", titulo:"Temporada 1 · Episodio 3 · Nacho", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=3"},
+          {id:"sr-bcs-t1e4", titulo:"Temporada 1 · Episodio 4 · Hero", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=4"},
+          {id:"sr-bcs-t1e5", titulo:"Temporada 1 · Episodio 5 · Alpine Shepherd Boy", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=5"},
+          {id:"sr-bcs-t1e6", titulo:"Temporada 1 · Episodio 6 · Five-O", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=6"},
+          {id:"sr-bcs-t1e7", titulo:"Temporada 1 · Episodio 7 · Bingo", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=7"},
+          {id:"sr-bcs-t1e8", titulo:"Temporada 1 · Episodio 8 · RICO", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=8"},
+          {id:"sr-bcs-t1e9", titulo:"Temporada 1 · Episodio 9 · Pimento", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=9"},
+          {id:"sr-bcs-t1e10", titulo:"Temporada 1 · Episodio 10 · Marco", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=1&ep=10"},
+          {id:"sr-bcs-t2e1", titulo:"Temporada 2 · Episodio 1 · Switch", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=2&ep=1"},
+          {id:"sr-bcs-t2e2", titulo:"Temporada 2 · Episodio 2 · Cobbler", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=60059&se=2&ep=2"}
+        ]},
+        {id:"sr-vision-quest", titulo:"Vision Quest", categoria:"Marvel", desc:"Serie de la biblioteca familiar: están los episodios 1, 2, 5 y 6 de la temporada 1. Se reproduce con el reproductor externo de Vimeus.", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", episodios:[
+          {id:"sr-vq-t1e1", titulo:"Temporada 1 · Episodio 1 · Sin ataduras", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=213375&se=1&ep=1"},
+          {id:"sr-vq-t1e2", titulo:"Temporada 1 · Episodio 2 · Teseo", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=213375&se=1&ep=2"},
+          {id:"sr-vq-t1e5", titulo:"Temporada 1 · Episodio 5", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=213375&se=1&ep=5"},
+          {id:"sr-vq-t1e6", titulo:"Temporada 1 · Episodio 6", tipo:"externo", referrer:"origin", url:"https://vimeus.net/e/serie?tmdb=213375&se=1&ep=6"}
+        ]},
+        {id:"sr-big-bang-theory", titulo:"The Big Bang Theory", categoria:"Comedia", desc:"Comedia de la biblioteca familiar: está el episodio piloto de la temporada 1. Se reproduce con el reproductor externo de Uqload.", poster:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=", episodios:[
+          {id:"sr-tbbt-t1e1", titulo:"Temporada 1 · Episodio 1 · Piloto", tipo:"externo", url:"https://uqload.vc/e/tiptp9bh3pjw?strm8.uqload.vc/i/01/02267/tiptp9bh3pjw"}
+        ]}
+      ];
+      var EXTERNOS = [
+        {id:"ex-pluto", titulo:"Pluto TV", categoria:"Externo", tipo:"externo", url:"https://pluto.tv", desc:"Canales en vivo y películas gratuitas con anuncios."},
+        {id:"ex-tubi", titulo:"Tubi", categoria:"Externo", tipo:"externo", url:"https://tubitv.com", desc:"Películas y series gratuitas con anuncios."},
+        {id:"ex-vix", titulo:"ViX", categoria:"Externo", tipo:"externo", url:"https://vix.com", desc:"Contenido en español: novelas, películas y deportes."},
+        {id:"ex-plex", titulo:"Plex", categoria:"Externo", tipo:"externo", url:"https://watch.plex.tv", desc:"TV en vivo y cine gratuito de Plex."},
+        {id:"ex-youtube", titulo:"YouTube", categoria:"Externo", tipo:"externo", url:"https://www.youtube.com", desc:"Videos, música y canales para toda la familia."}
+      ];
+
+      /* ============ Estado (solo en esta sesión) ============ */
+      var estado = {
+        overrides: {},        // id -> {url, titulo}
+        favoritos: {},        // id -> true
+        personales: [],       // ítems agregados por la familia
+        listaCompleta: [],    // canales cargados desde IPTV-org
+        listaPais: "",
+        filtro: "Todos",
+        busqueda: "",
+        actual: null,         // ítem en reproducción
+        editando: null,
+        fuenteDirecta: null   // URL directa resuelta del título de Vimeus en reproducción
+      };
+      var hls = null;
+      var contadorPersonal = 0;
+      var tokenRep = 0; // invalida resoluciones de fuente que ya no corresponden
+      var vigiaTimers = []; // temporizadores que vigilan si el marco cargó o fue bloqueado
+      var respaldoUrl = ""; // URL (con clave) del título mostrado en el respaldo
+
+      function $(id){ return document.getElementById(id); }
+      function normalizar(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+      function esHttps(u){ return /^https:\/\//i.test(u||""); }
+      function escapar(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+      /* ============ Clave de Vimeus (solo en este navegador) ============ */
+      var CLAVE_LS = "unified-field-vimeus-key";
+      function obtenerClave(){
+        try { return (localStorage.getItem(CLAVE_LS) || "").trim(); } catch(e){ return ""; }
+      }
+      // Ojo: el host se compara ya extraído de la URL. La versión anterior
+      // buscaba «vimeus.net» precedido de inicio o de un punto, y en
+      // «https://vimeus.net/…» lo que precede es «/», así que nunca coincidía:
+      // la clave jamás se agregaba y el reproductor cargaba Vimeus sin ella,
+      // por lo que el proveedor no autorizaba la reproducción.
+      function esVimeus(url){
+        var m = String(url || "").match(/^https?:\/\/([^\/:?#]+)/i);
+        var host = m ? m[1].toLowerCase() : "";
+        return host === "vimeus.net" || host.slice(-11) === ".vimeus.net";
+      }
+      function sinViewKey(url){
+        if (!url) return url;
+        var limpia = url.replace(/([?&])view_key=[^&]*&?/gi, "$1").replace(/[?&]$/, "");
+        return limpia.replace("?&", "?");
+      }
+      // Devuelve la URL lista para reproducir. Las de Vimeus llevan la clave
+      // guardada agregada solo en este momento; las demás van tal cual.
+      function urlParaReproducir(url){
+        var limpia = sinViewKey(url);
+        if (!esVimeus(limpia)) return { url: limpia, faltaClave: false };
+        var clave = obtenerClave();
+        if (!clave) return { url: limpia, faltaClave: true };
+        return { url: limpia + (limpia.indexOf("?") === -1 ? "?" : "&") + "view_key=" + encodeURIComponent(clave), faltaClave: false };
+      }
+      function avisarFaltaClave(){
+        toast("Falta la clave de Vimeus: escríbela una vez en el ajuste «Clave de Vimeus» de esta página y vuelve a tocar Reproducir.");
+        document.getElementById("clave").scrollIntoView({ behavior:"smooth", block:"start" });
+        setTimeout(function(){ var i = $("clave-input"); if (i) i.focus(); }, 600);
+      }
+      function pintarEstadoClave(){
+        var hay = !!obtenerClave();
+        $("clave-estado").textContent = hay
+          ? "Ya hay una clave guardada en este aparato. Las películas y series de Vimeus se reproducirán con ella."
+          : "Todavía no hay una clave guardada en este aparato.";
+        $("clave-borrar").classList.toggle("oculto", !hay);
+      }
+
+      function todosLosItems(){
+        var items = [];
+        CANALES.forEach(function(c){ items.push(Object.assign({coleccion:"canal"}, c)); });
+        PELICULAS.forEach(function(p){ items.push(Object.assign({coleccion:"pelicula"}, p)); });
+        SERIES.forEach(function(s){ s.episodios.forEach(function(e){ items.push(Object.assign({coleccion:"serie", serieTitulo:s.titulo, categoria:s.categoria}, e)); }); });
+        EXTERNOS.forEach(function(x){ items.push(Object.assign({coleccion:"externo"}, x)); });
+        estado.listaCompleta.forEach(function(c){ items.push(Object.assign({coleccion:"canal", deLista:true}, c)); });
+        estado.personales.forEach(function(p){ items.push(p); });
+        return items;
+      }
+      function buscarItem(id){
+        var items = todosLosItems();
+        for (var i=0;i<items.length;i++){ if (items[i].id===id) return items[i]; }
+        return null;
+      }
+      function efectivo(item){
+        var o = estado.overrides[item.id];
+        if (!o) return item;
+        var copia = Object.assign({}, item);
+        if (o.url) copia.url = o.url;
+        if (o.titulo) copia.titulo = o.titulo;
+        copia.editado = true;
+        return copia;
+      }
+      function coincide(item){
+        if (!estado.busqueda) return true;
+        var ef = efectivo(item);
+        var texto = normalizar(ef.titulo + " " + (ef.categoria||"") + " " + (ef.serieTitulo||"") + " " + (ef.desc||""));
+        return texto.indexOf(normalizar(estado.busqueda)) !== -1;
+      }
+      function toast(msg){
+        var t = $("toast"); t.textContent = msg; t.classList.add("visible");
+        clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("visible"); }, 3400);
+      }
+
+      /* ============ Tarjetas ============ */
+      function botonesAccion(item, opciones){
+        opciones = opciones || {};
+        var ef = efectivo(item);
+        var fav = estado.favoritos[item.id] ? "true" : "false";
+        var favTxt = estado.favoritos[item.id] ? "★ Favorito" : "☆ Favorito";
+        var html = '<div class="acciones">';
+        html += '<button class="btn btn-chico btn-primario" type="button" data-accion="play" data-id="'+item.id+'">▶ Reproducir</button>';
+        html += '<button class="btn btn-chico btn-borde btn-fav" type="button" data-accion="fav" data-id="'+item.id+'" aria-pressed="'+fav+'">'+favTxt+'</button>';
+        html += '<button class="btn btn-chico btn-borde" type="button" data-accion="editar" data-id="'+item.id+'">✎ '+(item.tipo==="externo" ? "Editar enlace" : "Editar URL")+'</button>';
+        if (opciones.quitar) html += '<button class="btn btn-chico btn-borde btn-quitar" type="button" data-accion="quitar" data-id="'+item.id+'">Quitar</button>';
+        html += '</div>';
+        return html;
+      }
+      function tarjetaCanal(item){
+        var ef = efectivo(item);
+        var html = '<article class="tarjeta"><h3>'+escapar(ef.titulo)+'</h3>';
+        html += '<div class="etiquetas"><span class="etiqueta">'+escapar(ef.categoria||"General")+'</span>';
+        if (item.deLista) html += '<span class="etiqueta dorada">Lista '+escapar(estado.listaPais)+'</span>';
+        if (item.personal) html += '<span class="etiqueta dorada">Agregado por ti</span>';
+        if (ef.editado) html += '<span class="etiqueta editada">URL editada</span>';
+        html += '</div>';
+        if (ef.desc) html += '<p class="desc">'+escapar(ef.desc)+'</p>'; else html += '<p class="desc"></p>';
+        html += '<div class="url-vista">'+escapar(ef.url)+'</div>';
+        html += botonesAccion(item, {quitar: !!item.personal});
+        html += '</article>';
+        return html;
+      }
+      function tarjetaPelicula(item){
+        var ef = efectivo(item);
+        var portada = item.poster
+          ? '<div class="poster-img"><img src="'+escapar(item.poster)+'" alt="Póster de «'+escapar(ef.titulo)+'»" loading="lazy" /></div>'
+          : '<div class="poster" style="--h:'+(item.h||215)+'"><div class="p-titulo">'+escapar(ef.titulo)+'</div><div class="p-datos">'+escapar(item.datos||"")+'</div></div>';
+        var html = '<article class="tarjeta">' + portada;
+        if (item.poster) html += '<h3>'+escapar(ef.titulo)+'</h3>';
+        html += '<div class="etiquetas"><span class="etiqueta">'+escapar(ef.categoria||"Cine")+'</span>';
+        if (item.personal) html += '<span class="etiqueta dorada">Agregada por ti</span>';
+        if (ef.editado) html += '<span class="etiqueta editada">URL editada</span>';
+        html += '</div>';
+        if (ef.desc) html += '<p class="desc">'+escapar(ef.desc)+'</p>';
+        html += '<div class="url-vista">'+escapar(ef.url)+'</div>';
+        html += botonesAccion(item, {quitar: !!item.personal});
+        html += '</article>';
+        return html;
+      }
+      function tarjetaExterno(item){
+        var ef = efectivo(item);
+        var html = '<article class="tarjeta"><h3>'+escapar(ef.titulo)+'</h3>';
+        html += '<div class="etiquetas"><span class="etiqueta">Reproductor externo</span>';
+        if (item.personal) html += '<span class="etiqueta dorada">Agregado por ti</span>';
+        if (ef.editado) html += '<span class="etiqueta editada">Enlace editado</span>';
+        html += '</div>';
+        if (ef.desc) html += '<p class="desc">'+escapar(ef.desc)+'</p>'; else html += '<p class="desc"></p>';
+        html += '<div class="url-vista">'+escapar(ef.url)+'</div>';
+        html += '<div class="acciones"><button class="btn btn-chico btn-primario" type="button" data-accion="abrir" data-id="'+item.id+'">Abrir</button>';
+        html += '<button class="btn btn-chico btn-borde btn-fav" type="button" data-accion="fav" data-id="'+item.id+'" aria-pressed="'+(estado.favoritos[item.id]?"true":"false")+'">'+(estado.favoritos[item.id]?"★ Favorito":"☆ Favorito")+'</button>';
+        html += '<button class="btn btn-chico btn-borde" type="button" data-accion="editar" data-id="'+item.id+'">✎ Editar enlace</button>';
+        if (item.personal) html += '<button class="btn btn-chico btn-borde btn-quitar" type="button" data-accion="quitar" data-id="'+item.id+'">Quitar</button>';
+        html += '</div></article>';
+        return html;
+      }
+      function tarjetaSerie(serie){
+        var html = '<article class="tarjeta">';
+        if (serie.poster) html += '<div class="serie-cab"><img src="'+escapar(serie.poster)+'" alt="Póster de «'+escapar(serie.titulo)+'»" loading="lazy" /><h3>'+escapar(serie.titulo)+'</h3></div>';
+        else html += '<h3>'+escapar(serie.titulo)+'</h3>';
+        html += '<div class="etiquetas"><span class="etiqueta">'+escapar(serie.categoria)+'</span><span class="etiqueta dorada">'+serie.episodios.length+' episodios</span></div>';
+        if (serie.desc) html += '<p class="desc">'+escapar(serie.desc)+'</p>';
+        html += '<div class="episodios">';
+        serie.episodios.forEach(function(ep, idx){
+          var ef = efectivo(ep);
+          html += '<div class="episodio"><span class="ep-num">E'+(idx+1)+'</span><span class="ep-titulo">'+escapar(ef.titulo)+(ef.editado?' <span class="etiqueta editada">URL editada</span>':'')+'</span>';
+          html += '<button class="btn btn-chico btn-primario" type="button" data-accion="play" data-id="'+ep.id+'">▶ Ver</button>';
+          html += '<button class="btn btn-chico btn-borde btn-fav" type="button" data-accion="fav" data-id="'+ep.id+'" aria-pressed="'+(estado.favoritos[ep.id]?"true":"false")+'" aria-label="Marcar episodio como favorito">'+(estado.favoritos[ep.id]?"★":"☆")+'</button>';
+          html += '<button class="btn btn-chico btn-borde" type="button" data-accion="editar" data-id="'+ep.id+'">✎ Editar URL</button></div>';
+          html += '<div class="url-vista" style="margin:-2px 0 4px">'+escapar(ef.url)+'</div>';
+        });
+        html += '</div></article>';
+        return html;
+      }
+
+      /* ============ Render ============ */
+      function renderChips(){
+        var cats = ["Todos"];
+        CANALES.concat(estado.personales.filter(function(p){return p.coleccion==="canal";})).forEach(function(c){
+          if (c.categoria && cats.indexOf(c.categoria)===-1) cats.push(c.categoria);
+        });
+        $("chips").innerHTML = cats.map(function(c){
+          return '<button class="chip" type="button" data-cat="'+escapar(c)+'" aria-pressed="'+(estado.filtro===c?"true":"false")+'">'+escapar(c)+'</button>';
+        }).join("");
+      }
+      function renderTV(){
+        var canales = CANALES.filter(function(c){
+          return (estado.filtro==="Todos" || c.categoria===estado.filtro) && coincide(c);
+        });
+        var personales = estado.personales.filter(function(p){ return p.coleccion==="canal" && (estado.filtro==="Todos" || p.categoria===estado.filtro) && coincide(p); });
+        var todos = canales.concat(personales);
+        $("rejilla-tv").innerHTML = todos.length ? todos.map(tarjetaCanal).join("") : '<div class="vacio" style="grid-column:1/-1">Ningún canal coincide con ese filtro o búsqueda.</div>';
+        $("conteo-tv").textContent = todos.length + (todos.length===1 ? " canal" : " canales");
+        var lista = estado.listaCompleta.filter(coincide);
+        $("rejilla-lista").innerHTML = lista.map(tarjetaCanal).join("");
+        $("cab-lista").classList.toggle("oculto", estado.listaCompleta.length===0);
+        $("conteo-lista").textContent = estado.listaCompleta.length ? (lista.length + " de " + estado.listaCompleta.length + " canales · " + estado.listaPais) : "";
+      }
+      function renderPeliculas(){
+        var base = PELICULAS.filter(coincide);
+        var pers = estado.personales.filter(function(p){ return p.coleccion==="pelicula" && coincide(p); });
+        var todos = base.concat(pers);
+        $("rejilla-peliculas").innerHTML = todos.length ? todos.map(tarjetaPelicula).join("") : '<div class="vacio" style="grid-column:1/-1">Ninguna película coincide con la búsqueda.</div>';
+        $("conteo-peliculas").textContent = todos.length + (todos.length===1 ? " película" : " películas");
+      }
+      function renderSeries(){
+        var visibles = SERIES.filter(function(s){
+          if (!estado.busqueda) return true;
+          if (coincide({titulo:s.titulo, categoria:s.categoria, desc:s.desc})) return true;
+          return s.episodios.some(function(e){ return coincide(Object.assign({serieTitulo:s.titulo}, e)); });
+        });
+        var pers = estado.personales.filter(function(p){ return p.coleccion==="serie"; });
+        var html = visibles.map(tarjetaSerie).join("");
+        pers.forEach(function(s){ if (coincide(s)) html += tarjetaSerie({titulo: efectivo(s).titulo, categoria: s.categoria, desc: s.desc, episodios: s.episodios}); });
+        $("rejilla-series").innerHTML = html || '<div class="vacio" style="grid-column:1/-1">Ninguna serie coincide con la búsqueda.</div>';
+        var total = visibles.length + pers.length;
+        $("conteo-series").textContent = total + (total===1 ? " serie" : " series");
+      }
+      function renderExternos(){
+        var base = EXTERNOS.filter(coincide);
+        var deCanales = estado.personales.filter(function(p){ return p.tipo==="externo" && coincide(p); });
+        var vistos = {};
+        var todos = [];
+        base.concat(deCanales).forEach(function(x){ if (!vistos[x.id]){ vistos[x.id]=true; todos.push(x); } });
+        // Canales destacados o de lista que la familia haya cambiado a tipo externo no existen como tales;
+        // los agregados con fuente externa ya están en deCanales vía personales.
+        $("rejilla-externos").innerHTML = todos.length ? todos.map(tarjetaExterno).join("") : '<div class="vacio" style="grid-column:1/-1">Ningún reproductor externo coincide con la búsqueda.</div>';
+        $("conteo-externos").textContent = todos.length + (todos.length===1 ? " enlace" : " enlaces");
+        $("cifra-externos").textContent = todos.length;
+      }
+      function renderFavoritos(){
+        var favs = todosLosItems().filter(function(i){ return estado.favoritos[i.id]; });
+        var visibles = favs.filter(coincide);
+        $("rejilla-favoritos").innerHTML = visibles.map(function(i){
+          if (i.coleccion==="externo" || i.tipo==="externo") return tarjetaExterno(i);
+          if (i.coleccion==="pelicula") return tarjetaPelicula(i);
+          return tarjetaCanal(Object.assign({}, i, {desc: (i.serieTitulo ? "Episodio de «"+i.serieTitulo+"»." : i.desc) || ""}));
+        }).join("");
+        $("vacio-favoritos").classList.toggle("oculto", favs.length>0);
+        $("conteo-favoritos").textContent = favs.length ? (favs.length + (favs.length===1 ? " favorito" : " favoritos")) : "";
+      }
+      function renderCifras(){
+        $("cifra-canales").textContent = CANALES.length + estado.personales.filter(function(p){return p.coleccion==="canal";}).length;
+        $("cifra-peliculas").textContent = PELICULAS.length + estado.personales.filter(function(p){return p.coleccion==="pelicula";}).length;
+        $("cifra-series").textContent = SERIES.length + estado.personales.filter(function(p){return p.coleccion==="serie";}).length;
+      }
+      function renderTodo(){
+        renderChips(); renderTV(); renderPeliculas(); renderSeries(); renderExternos(); renderFavoritos(); renderCifras();
+      }
+
+      /* ============ Reproductor ============ */
+      function estadoRep(txt){ $("rep-estado").textContent = txt || ""; }
+      function detener(){
+        tokenRep++;
+        limpiarVigia();
+        $("pantalla-respaldo").classList.add("oculto");
+        var v = $("video");
+        if (hls){ try{ hls.destroy(); }catch(e){} hls = null; }
+        v.pause(); v.removeAttribute("src"); v.load(); v.classList.add("oculto");
+        var f = $("marco"); f.removeAttribute("src"); f.classList.add("oculto");
+        $("pantalla-vacia").classList.remove("oculto");
+        estado.actual = null;
+        estado.fuenteDirecta = null;
+        $("rep-titulo").textContent = "Reproductor";
+        $("rep-meta").textContent = "Nada en reproducción todavía.";
+        $("rep-url").classList.add("oculto");
+        ["rep-editar","rep-externo","rep-alt","rep-cast","rep-detener"].forEach(function(id){ $(id).classList.add("oculto"); });
+        estadoRep("");
+      }
+      // Diagnóstico verificado (5-dic-2026, con las respuestas reales de los
+      // servidores): el bloqueo «Este contenido está bloqueado» /
+      // ERR_BLOCKED_BY_CSP NO lo pone Vimeus — vimeus.net responde el
+      // reproductor sin Content-Security-Policy y sin X-Frame-Options,
+      // también con Referer de muse.ai, así que su reproductor sí se puede
+      // incrustar en otros sitios — y tampoco lo pone esta página, que no
+      // trae CSP propia. La política que bloquea el marco (frame-src) la
+      // agrega el servicio que hospeda la página al entregarla, por eso se
+      // reproduce igual en la app, en muse.ai y en el enlace público
+      // abierto en una pestaña limpia de Chrome: viaja con el documento.
+      // Ningún código de la página puede aflojar una CSP entregada por el
+      // servidor, así que mientras la página viva en este hospedaje ningún
+      // reproductor incrustado (Vimeus, VideoApp, Uqload) puede cargar en
+      // el marco. Tampoco hay una ruta de video directo: los datos de
+      // Vimeus solo traen la página de la fuente (vimeos.net), que es una
+      // comprobación antibots — pide tocar «Verify» dentro del marco y
+      // resuelve una prueba en un Worker antes de entregar el video — y
+      // responde sin CORS, así que la página no puede leerla ni resolverla
+      // por fetch para sacar una URL de video reproducible en <video>.
+      // Lo que sí hace la página: intenta el reproductor oficial en el
+      // marco (si el hospedaje alguna vez permite marcos, reproducirá aquí
+      // mismo sin cambiar nada), la vigía detecta el bloqueo y muestra el
+      // respaldo con la explicación real y las dos salidas que funcionan:
+      // abrir el reproductor (con la clave ya agregada) o cargar la fuente
+      // directa en el marco para pasar su comprobación «Verify» ahí mismo.
+      // La fuente directa se obtiene leyendo la página de Vimeus (responde
+      // con CORS abierto) y tomando la primera dirección de fuente de sus
+      // datos.
+      function resolverFuenteVimeus(urlConClave){
+        return fetch(urlConClave, { credentials: "omit" })
+          .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+          .then(function(html){
+            var m = html.match(/<script[^>]*id="data"[^>]*>([\s\S]*?)<\/script>/);
+            if (!m) return null;
+            var datos = JSON.parse(m[1]);
+            var embeds = (datos && datos.embeds) || [];
+            for (var i = 0; i < embeds.length; i++){
+              if (embeds[i] && esHttps(embeds[i].url)) return embeds[i].url;
+            }
+            return null;
+          })
+          .catch(function(){ return null; });
+      }
+      function cargarEnMarco(url, referrer){
+        var f = $("marco");
+        f.setAttribute("referrerpolicy", referrer || "origin");
+        f.src = url;
+      }
+      /* ============ Vigía del marco: detectar el bloqueo del hospedaje ============ */
+      function limpiarVigia(){
+        vigiaTimers.forEach(function(t){ clearTimeout(t); });
+        vigiaTimers = [];
+      }
+      // El reproductor oficial de Vimeus crea su marco interno de video en
+      // cuanto carga (se ve en su propio código: al tener los datos monta el
+      // iframe de la fuente). Si el marco sigue sin marcos hijos varios
+      // segundos después de cargar, lo que entró fue la página de error del
+      // navegador por el bloqueo CSP del anfitrión, no el reproductor.
+      // Leer «length» de la ventana del marco sí está permitido entre
+      // orígenes distintos, así que la comprobación funciona sin tocar el
+      // contenido del reproductor.
+      function marcoVivo(){
+        var f = $("marco");
+        try { return !!(f.contentWindow && f.contentWindow.length > 0); } catch(e){ return false; }
+      }
+      function armarVigia(miToken, item, urlConClave){
+        limpiarVigia();
+        [5000, 10000].forEach(function(ms){
+          vigiaTimers.push(setTimeout(function(){
+            if (miToken !== tokenRep || !estado.actual || estado.actual.id !== item.id) return;
+            if (marcoVivo()){
+              limpiarVigia();
+              estadoRep("Se está reproduciendo con el reproductor de Vimeus aquí mismo, en el marco de arriba.");
+              return;
+            }
+            if (ms === 10000) mostrarRespaldo(item, urlConClave);
+          }, ms));
+        });
+      }
+      function mostrarRespaldo(item, urlConClave){
+        limpiarVigia();
+        respaldoUrl = urlConClave;
+        var ef = efectivo(item);
+        var f = $("marco");
+        f.classList.add("oculto"); f.removeAttribute("src");
+        $("rep-alt").classList.add("oculto");
+        var poster = item.poster || "";
+        if (!poster && item.serieTitulo){
+          for (var i = 0; i < SERIES.length; i++){
+            if (SERIES[i].titulo === item.serieTitulo){ poster = SERIES[i].poster || ""; break; }
+          }
+        }
+        var img = $("respaldo-poster");
+        if (poster){ img.src = poster; img.classList.remove("oculto"); }
+        else { img.removeAttribute("src"); img.classList.add("oculto"); }
+        $("respaldo-titulo").textContent = ef.titulo;
+        $("pantalla-vacia").classList.add("oculto");
+        $("pantalla-respaldo").classList.remove("oculto");
+        estadoRep("El marco quedó bloqueado por la política de seguridad del hospedaje de la página (ERR_BLOCKED_BY_CSP). En el recuadro de arriba tienes las opciones que sí funcionan.");
+      }
+      function reproducir(id){
+        var item = buscarItem(id);
+        if (!item){ toast("No encontré ese contenido."); return; }
+        var ef = efectivo(item);
+        estado.actual = item;
+        $("pantalla-vacia").classList.add("oculto");
+        $("pantalla-respaldo").classList.add("oculto");
+        limpiarVigia();
+        var v = $("video"), f = $("marco");
+        $("rep-titulo").textContent = ef.titulo;
+        var meta = [];
+        if (item.serieTitulo) meta.push("Serie: " + item.serieTitulo);
+        if (ef.categoria) meta.push(ef.categoria);
+        meta.push(item.tipo==="hls" ? "Señal en vivo / HLS" : item.tipo==="mp4" ? "Video MP4" : "Reproductor externo");
+        if (ef.editado) meta.push("URL editada");
+        $("rep-meta").textContent = meta.join(" · ");
+        var ru = $("rep-url");
+        ru.innerHTML = "<b>URL actual:</b> " + escapar(ef.url);
+        ru.classList.remove("oculto");
+        $("rep-editar").classList.remove("oculto");
+        $("rep-detener").classList.remove("oculto");
+        $("rep-externo").classList.toggle("oculto", item.tipo!=="externo");
+        $("rep-cast").classList.toggle("oculto", item.tipo==="externo");
+
+        if (item.tipo === "externo"){
+          var prep = urlParaReproducir(ef.url);
+          if (prep.faltaClave){
+            v.classList.add("oculto"); if (hls){ try{hls.destroy();}catch(e){} hls=null; }
+            f.classList.add("oculto"); f.removeAttribute("src");
+            $("pantalla-vacia").classList.remove("oculto");
+            estadoRep("Este título es de Vimeus y todavía no pusiste la clave en este aparato. Escríbela una sola vez en el ajuste «Clave de Vimeus» y vuelve a tocar Reproducir.");
+            avisarFaltaClave();
+            return;
+          }
+          v.classList.add("oculto"); if (hls){ try{hls.destroy();}catch(e){} hls=null; }
+          f.classList.remove("oculto");
+          $("rep-alt").classList.add("oculto");
+          estado.fuenteDirecta = null;
+          if (esVimeus(ef.url)){
+            var miToken = ++tokenRep;
+            // Vía principal: el reproductor oficial de Vimeus dentro del marco
+            // de esta página. En segundo plano se resuelve la fuente directa
+            // y, si llega, se ofrece como alternativa en «Probar con la
+            // fuente directa» y en el recuadro de respaldo.
+            cargarEnMarco(prep.url, item.referrer || "origin");
+            estadoRep("Cargando el reproductor de Vimeus en el marco de arriba…");
+            armarVigia(miToken, item, prep.url);
+            resolverFuenteVimeus(prep.url).then(function(fuente){
+              if (miToken !== tokenRep || !estado.actual || estado.actual.id !== item.id) return;
+              if (fuente){
+                estado.fuenteDirecta = fuente;
+                $("rep-alt").classList.remove("oculto");
+              }
+            });
+          } else {
+            tokenRep++;
+            cargarEnMarco(prep.url, item.referrer || "no-referrer");
+            estadoRep("Se cargó en el marco de arriba. Si ves una página de error, el hospedaje de la página bloqueó el marco: usa «Abrir en su sitio».");
+          }
+        } else {
+          f.classList.add("oculto"); f.removeAttribute("src");
+          v.classList.remove("oculto");
+          if (hls){ try{ hls.destroy(); }catch(e){} hls = null; }
+          estadoRep("Cargando…");
+          if (item.tipo === "hls" && window.Hls && !v.canPlayType("application/vnd.apple.mpegurl")){
+            if (Hls.isSupported()){
+              hls = new Hls({ maxBufferLength: 30 });
+              hls.loadSource(ef.url);
+              hls.attachMedia(v);
+              hls.on(Hls.Events.MANIFEST_PARSED, function(){ estadoRep(""); var p = v.play(); if (p) p.catch(function(){ estadoRep("Toca el botón de reproducción del video para empezar."); }); });
+              hls.on(Hls.Events.ERROR, function(ev, data){
+                if (data && data.fatal){
+                  estadoRep("Esta señal no respondió. Puede estar fuera del aire o haber cambiado de dirección: corrígela con «Editar URL».");
+                }
+              });
+            } else {
+              estadoRep("Tu navegador no admite esta señal HLS.");
+            }
+          } else {
+            v.src = ef.url;
+            var p2 = v.play(); if (p2) p2.catch(function(){ estadoRep("Toca el botón de reproducción del video para empezar."); });
+            v.addEventListener("playing", function(){ estadoRep(""); }, { once:true });
+            v.addEventListener("error", function(){ estadoRep("El video no pudo cargarse. Revisa la URL con «Editar URL»."); }, { once:true });
+          }
+        }
+        document.getElementById("reproductor").scrollIntoView({ behavior:"smooth", block:"start" });
+      }
+
+      /* ============ Edición de URL ============ */
+      function abrirEditor(id){
+        var item = buscarItem(id);
+        if (!item) return;
+        estado.editando = item;
+        var ef = efectivo(item);
+        $("modal-sub").textContent = (item.coleccion==="serie" ? "Episodio de «"+item.serieTitulo+"» · " : "") + "La URL que se usa ahora es la que aparece abajo. Cámbiala solo si la anterior dejó de funcionar.";
+        $("modal-url-actual").innerHTML = "<b>"+escapar(ef.url)+"</b>" + (item.url!==ef.url ? "<br>URL original: "+escapar(item.url) : "");
+        $("edit-titulo").value = ef.titulo;
+        $("edit-url").value = ef.url;
+        $("edit-restablecer").style.display = (item.url!==ef.url) ? "" : "none";
+        $("modal-fondo").classList.add("abierto");
+        $("edit-url").focus(); $("edit-url").select();
+      }
+      function cerrarEditor(){ $("modal-fondo").classList.remove("abierto"); estado.editando = null; }
+      function guardarEdicion(){
+        if (!estado.editando) return;
+        var url = sinViewKey($("edit-url").value.trim());
+        var titulo = $("edit-titulo").value.trim();
+        if (!esHttps(url)){ toast("La URL debe empezar con https://"); return; }
+        var id = estado.editando.id;
+        var original = estado.editando;
+        var nuevo = {};
+        if (url !== original.url) nuevo.url = url;
+        if (titulo && titulo !== original.titulo) nuevo.titulo = titulo;
+        if (nuevo.url || nuevo.titulo) estado.overrides[id] = nuevo; else delete estado.overrides[id];
+        cerrarEditor();
+        renderTodo();
+        toast(nuevo.url ? "URL actualizada. La tarjeta quedó marcada como «URL editada»." : "Cambios guardados.");
+        if (estado.actual && estado.actual.id === id) reproducir(id);
+      }
+      $("edit-guardar").addEventListener("click", guardarEdicion);
+      $("form-editar").addEventListener("submit", function(ev){ ev.preventDefault(); guardarEdicion(); });
+      $("edit-restablecer").addEventListener("click", function(){
+        if (!estado.editando) return;
+        var id = estado.editando.id;
+        delete estado.overrides[id];
+        cerrarEditor(); renderTodo();
+        toast("Se restableció la URL original.");
+        if (estado.actual && estado.actual.id === id) reproducir(id);
+      });
+      $("edit-cancelar").addEventListener("click", cerrarEditor);
+      $("modal-fondo").addEventListener("click", function(ev){ if (ev.target === this) cerrarEditor(); });
+      document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") cerrarEditor(); });
+
+      /* ============ Acciones globales de tarjetas ============ */
+      document.addEventListener("click", function(ev){
+        var btn = ev.target.closest("[data-accion]");
+        if (btn){
+          var id = btn.getAttribute("data-id");
+          var acc = btn.getAttribute("data-accion");
+          if (acc === "play") reproducir(id);
+          else if (acc === "abrir"){
+            var it = buscarItem(id);
+            if (it){
+              var prepA = urlParaReproducir(efectivo(it).url);
+              if (prepA.faltaClave){ avisarFaltaClave(); return; }
+              window.open(prepA.url, "_blank", "noopener");
+            }
+          }
+          else if (acc === "editar") abrirEditor(id);
+          else if (acc === "fav"){
+            if (estado.favoritos[id]) delete estado.favoritos[id]; else estado.favoritos[id] = true;
+            renderTodo();
+            toast(estado.favoritos[id] ? "Agregado a favoritos." : "Quitado de favoritos.");
+          }
+          else if (acc === "quitar"){
+            estado.personales = estado.personales.filter(function(p){ return p.id !== id; });
+            delete estado.favoritos[id]; delete estado.overrides[id];
+            if (estado.actual && estado.actual.id === id) detener();
+            renderTodo();
+            toast("Se quitó del catálogo de esta sesión.");
+          }
+          return;
+        }
+        var chip = ev.target.closest("[data-cat]");
+        if (chip){ estado.filtro = chip.getAttribute("data-cat"); renderChips(); renderTV(); }
+      });
+      $("buscador").addEventListener("input", function(){ estado.busqueda = this.value.trim(); renderTodo(); });
+      $("rep-editar").addEventListener("click", function(){ if (estado.actual) abrirEditor(estado.actual.id); });
+      $("rep-detener").addEventListener("click", detener);
+      $("respaldo-abrir").addEventListener("click", function(){
+        if (respaldoUrl) window.open(respaldoUrl, "_blank", "noopener");
+      });
+      $("respaldo-reintentar").addEventListener("click", function(){
+        if (estado.actual) reproducir(estado.actual.id);
+      });
+      // Carga la fuente directa (vimeos.net) en el marco, sin pasar por el
+      // reproductor de Vimeus. Esa página trae su propia comprobación
+      // «Verify»: si el marco logra cargar, la comprobación se pasa ahí
+      // mismo, con un toque, y el video se ve sin salir de la página. Si el
+      // hospedaje también bloquea ese marco, se verá su página de bloqueo y
+      // quedan los botones de abajo (Detener / Abrir en su sitio).
+      $("respaldo-directa").addEventListener("click", function(){
+        if (!estado.actual || !respaldoUrl) return;
+        var item = estado.actual;
+        var miToken = ++tokenRep;
+        limpiarVigia();
+        $("pantalla-respaldo").classList.add("oculto");
+        var f = $("marco");
+        f.classList.remove("oculto");
+        estadoRep("Buscando la fuente directa del video…");
+        var usar = function(fuente){
+          if (miToken !== tokenRep || !estado.actual || estado.actual.id !== item.id) return;
+          if (fuente){
+            estado.fuenteDirecta = fuente;
+            cargarEnMarco(fuente, "origin");
+            estadoRep("Fuente directa cargada en el marco de arriba. Si aparece la comprobación «Verify» de la fuente, tócala ahí mismo para que empiece el video. Si en su lugar ves «Este contenido está bloqueado», el hospedaje también bloqueó este marco: usa «Abrir en su sitio».");
+          } else {
+            $("pantalla-respaldo").classList.remove("oculto");
+            f.classList.add("oculto");
+            estadoRep("No se pudo obtener la fuente directa de este título. Queda la opción «Abrir el reproductor» del recuadro.");
+          }
+        };
+        if (estado.fuenteDirecta) usar(estado.fuenteDirecta);
+        else resolverFuenteVimeus(respaldoUrl).then(usar);
+      });
+      $("rep-externo").addEventListener("click", function(){
+        if (!estado.actual) return;
+        var prepE = urlParaReproducir(efectivo(estado.actual).url);
+        if (prepE.faltaClave){ avisarFaltaClave(); return; }
+        window.open(prepE.url, "_blank", "noopener");
+      });
+      $("rep-alt").addEventListener("click", function(){
+        if (!estado.actual) return;
+        var prepA2 = urlParaReproducir(efectivo(estado.actual).url);
+        if (prepA2.faltaClave){ avisarFaltaClave(); return; }
+        tokenRep++;
+        $("rep-alt").classList.add("oculto");
+        if (estado.fuenteDirecta){
+          cargarEnMarco(estado.fuenteDirecta, "origin");
+          estadoRep("Se cargó la fuente directa del video en el marco de arriba, sin pasar por el reproductor de Vimeus.");
+          return;
+        }
+        estadoRep("Buscando la fuente directa del video…");
+        var tokAlt = tokenRep;
+        resolverFuenteVimeus(prepA2.url).then(function(fuente){
+          if (tokAlt !== tokenRep || !estado.actual) return;
+          if (fuente){
+            estado.fuenteDirecta = fuente;
+            cargarEnMarco(fuente, "origin");
+            estadoRep("Se cargó la fuente directa del video en el marco de arriba, sin pasar por el reproductor de Vimeus.");
+          } else {
+            estadoRep("No se pudo obtener la fuente directa de este título. La reproducción sigue con el reproductor de Vimeus; también puedes usar «Abrir en su sitio».");
+          }
+        });
+      });
+      $("rep-cast").addEventListener("click", function(){
+        if (window.cast && cast.framework){
+          try {
+            var ctx = cast.framework.CastContext.getInstance();
+            ctx.requestSession().then(function(){ estadoRep("Sesión de transmisión iniciada. Si el video no pasa a la TV, abre esta página en Chrome o en el celular y vuelve a intentarlo."); },
+              function(){ estadoRep("Se canceló la transmisión o no se encontró un dispositivo."); });
+          } catch(e){ estadoRep("La transmisión no está disponible en este navegador. Abre la página en Chrome para enviarla a tu TV."); }
+        } else {
+          estadoRep("La transmisión no está disponible en este navegador. Abre la página en Chrome (celular o computadora) para enviarla a tu TV o Roku desde el menú del navegador.");
+        }
+      });
+      if (window.cast && cast.framework){
+        try { cast.framework.CastContext.getInstance().setOptions({ receiverApplicationId: "CC1AD845", autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED }); } catch(e){}
+      }
+
+      /* ============ Lista completa IPTV-org ============ */
+      function parseM3U(texto){
+        var lineas = texto.split(/\r?\n/);
+        var salida = [];
+        for (var i=0;i<lineas.length;i++){
+          var l = lineas[i];
+          if (l.indexOf("#EXTINF") === 0){
+            var url = (lineas[i+1]||"").trim();
+            if (lineas[i+1] && lineas[i+1].indexOf("#") === 0) url = (lineas[i+2]||"").trim();
+            var nombre = l.split(",").slice(1).join(",").trim();
+            var gm = l.match(/group-title="([^"]*)"/);
+            if (nombre && esHttps(url)) salida.push({ nombre: nombre, grupo: gm ? gm[1] : "", url: url });
+          }
+        }
+        return salida;
+      }
+      var GRUPOS_ES = { "General":"General", "News":"Noticias", "Sports":"Deportes", "Movies":"Cine", "Kids":"Infantil", "Animation":"Infantil", "Music":"Música", "Entertainment":"Entretenimiento", "Culture":"Cultura", "Education":"Cultura", "Documentary":"Cultura", "Religious":"Religiosos", "Family":"Familiar", "Comedy":"Entretenimiento", "Series":"Series", "Travel":"Viajes", "Lifestyle":"Estilo de vida", "Weather":"Clima", "Legislative":"General", "Undefined":"General" };
+      $("cargar-lista").addEventListener("click", function(){
+        var pais = $("pais").value;
+        var nombrePais = $("pais").options[$("pais").selectedIndex].text;
+        var btn = this;
+        btn.disabled = true; btn.textContent = "Cargando…";
+        $("nota-lista").textContent = "Descargando la lista pública de " + nombrePais + " desde IPTV-org…";
+        fetch("https://iptv-org.github.io/iptv/countries/" + pais + ".m3u")
+          .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+          .then(function(texto){
+            var crudos = parseM3U(texto);
+            var vistos = {};
+            todosLosItems().forEach(function(i){ vistos[normalizar(i.titulo)] = true; vistos[i.url] = true; });
+            var nuevos = [];
+            crudos.forEach(function(c){
+              var clave = normalizar(c.nombre.replace(/\s*\((\d+p|SD|HD)\)\s*/gi,"").trim());
+              if (vistos[clave] || vistos[c.url]) return;
+              vistos[clave] = true; vistos[c.url] = true;
+              var grupo = (c.grupo||"").split(";")[0].trim();
+              nuevos.push({
+                id: "lista-" + pais + "-" + nuevos.length,
+                titulo: c.nombre,
+                categoria: GRUPOS_ES[grupo] || "General",
+                tipo: "hls",
+                url: c.url,
+                desc: "De la lista pública de IPTV-org (" + nombrePais + ")."
+              });
+            });
+            estado.listaCompleta = nuevos;
+            estado.listaPais = nombrePais;
+            btn.disabled = false; btn.textContent = "Cargar lista completa";
+            $("nota-lista").textContent = "Se cargaron " + nuevos.length + " canales HTTPS de " + nombrePais + ", sin repetir los destacados. Si una señal falla, su URL se puede editar desde su tarjeta.";
+            estado.filtro = "Todos";
+            renderTodo();
+            toast("Lista de " + nombrePais + " cargada: " + nuevos.length + " canales.");
+            document.getElementById("cab-lista").scrollIntoView({ behavior:"smooth", block:"start" });
+          })
+          .catch(function(){
+            btn.disabled = false; btn.textContent = "Cargar lista completa";
+            $("nota-lista").textContent = "No se pudo descargar la lista. Revisa tu conexión e inténtalo de nuevo; los canales destacados siguen disponibles.";
+          });
+      });
+
+      /* ============ Agregar contenido ============ */
+      function agregarContenido(){
+        var tipoContenido = $("add-tipo-contenido").value;
+        var tipoFuente = $("add-tipo-fuente").value;
+        var titulo = $("add-titulo").value.trim();
+        var categoria = $("add-categoria").value.trim();
+        var desc = $("add-desc").value.trim();
+        var url = sinViewKey($("add-url").value.trim());
+        if (!titulo){ toast("Ponle un título."); return; }
+        if (!esHttps(url)){ toast("La URL debe empezar con https://"); return; }
+        contadorPersonal++;
+        var id = "mio-" + Date.now() + "-" + contadorPersonal;
+        if (tipoContenido === "canal"){
+          estado.personales.push({ id:id, coleccion:"canal", personal:true, titulo:titulo, categoria:categoria||"General", tipo:tipoFuente, url:url, desc:desc });
+        } else if (tipoContenido === "pelicula"){
+          estado.personales.push({ id:id, coleccion:"pelicula", personal:true, titulo:titulo, categoria:categoria||"Cine", tipo:tipoFuente, url:url, desc:desc, datos:"Agregada por la familia", h: 205 });
+        } else if (tipoContenido === "externo"){
+          estado.personales.push({ id:id, coleccion:"externo", personal:true, titulo:titulo, categoria:"Externo", tipo:"externo", url:url, desc:desc });
+        } else {
+          estado.personales.push({ id:id, coleccion:"serie", personal:true, titulo:titulo, categoria:categoria||"Serie", desc:desc, episodios:[{ id:id+"-e1", titulo:"Episodio 1", tipo:tipoFuente, url:url }] });
+        }
+        $("form-agregar").reset();
+        renderTodo();
+        toast("«" + titulo + "» se agregó al catálogo.");
+        var destino = tipoContenido==="canal" ? "tv" : tipoContenido==="pelicula" ? "peliculas" : tipoContenido==="serie" ? "series" : "externos";
+        document.getElementById(destino).scrollIntoView({ behavior:"smooth", block:"start" });
+      }
+      $("add-guardar").addEventListener("click", agregarContenido);
+      $("form-agregar").addEventListener("submit", function(ev){ ev.preventDefault(); agregarContenido(); });
+
+      /* ============ Respaldo: exportar / importar / restablecer ============ */
+      $("exportar").addEventListener("click", function(){
+        var datos = {
+          app: "unified-field",
+          version: 1,
+          overrides: estado.overrides,
+          favoritos: Object.keys(estado.favoritos),
+          personales: estado.personales
+        };
+        var blob = new Blob([JSON.stringify(datos, null, 2)], { type:"application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "unified-field-respaldo.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+        toast("Respaldo descargado. Guárdalo en tu equipo.");
+      });
+      $("importar-archivo").addEventListener("change", function(){
+        var archivo = this.files && this.files[0];
+        if (!archivo) return;
+        var lector = new FileReader();
+        lector.onload = function(){
+          try {
+            var datos = JSON.parse(lector.result);
+            if (datos.app !== "unified-field" && datos.app !== "titan-play") throw new Error("formato");
+            estado.overrides = datos.overrides || {};
+            Object.keys(estado.overrides).forEach(function(k){ if (estado.overrides[k].url) estado.overrides[k].url = sinViewKey(estado.overrides[k].url); });
+            estado.favoritos = {};
+            (datos.favoritos||[]).forEach(function(id){ estado.favoritos[id] = true; });
+            estado.personales = Array.isArray(datos.personales) ? datos.personales : [];
+            estado.personales.forEach(function(p){
+              if (p.url) p.url = sinViewKey(p.url);
+              (p.episodios||[]).forEach(function(e){ if (e.url) e.url = sinViewKey(e.url); });
+            });
+            detener(); renderTodo();
+            toast("Respaldo importado: favoritos, URL corregidas y agregados quedaron aplicados.");
+          } catch(e){
+            toast("Ese archivo no es un respaldo válido de Unified Field.");
+          }
+        };
+        lector.readAsText(archivo);
+        this.value = "";
+      });
+      $("restablecer").addEventListener("click", function(){
+        estado.overrides = {}; estado.favoritos = {}; estado.personales = []; estado.listaCompleta = []; estado.listaPais = "";
+        detener(); renderTodo();
+        $("nota-lista").textContent = "Catálogo restablecido a su versión original.";
+        toast("Catálogo restablecido. Se quitaron favoritos, agregados y URL editadas de esta sesión.");
+      });
+
+      /* ============ Ajuste «Clave de Vimeus» ============ */
+      function guardarClave(){
+        var valor = $("clave-input").value.trim();
+        // Si pegaron un enlace completo de Vimeus, se extrae solo la clave.
+        var m = valor.match(/[?&]view_key=([^&\s]+)/);
+        if (m) valor = decodeURIComponent(m[1]);
+        if (!valor){ toast("Escribe o pega primero la clave de Vimeus."); return; }
+        try { localStorage.setItem(CLAVE_LS, valor); }
+        catch(e){ toast("Este navegador no permitió guardar la clave."); return; }
+        $("clave-input").value = "";
+        pintarEstadoClave();
+        toast("Clave guardada en este aparato. Ya puedes reproducir las películas y series de Vimeus.");
+      }
+      $("clave-guardar").addEventListener("click", guardarClave);
+      $("form-clave").addEventListener("submit", function(ev){ ev.preventDefault(); guardarClave(); });
+      $("clave-mostrar").addEventListener("click", function(){
+        var i = $("clave-input");
+        var ver = i.type === "password";
+        i.type = ver ? "text" : "password";
+        this.textContent = ver ? "Ocultar" : "Mostrar";
+      });
+      $("clave-borrar").addEventListener("click", function(){
+        try { localStorage.removeItem(CLAVE_LS); } catch(e){}
+        $("clave-input").value = "";
+        pintarEstadoClave();
+        toast("Clave borrada de este aparato. El contenido de Vimeus pedirá la clave de nuevo.");
+      });
+      pintarEstadoClave();
+
+      renderTodo();
+    </script>
+  </body>
+</html>
