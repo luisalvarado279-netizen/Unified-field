@@ -166,18 +166,44 @@
       footer{margin-top:56px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:15px}
       .oculto{display:none!important}
 
+      /* Rejillas de pósters estilo Netflix */
+      #rejilla-peliculas,#rejilla-series{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+      .tarjeta.tarjeta-poster{padding:0;background:transparent;border:0;cursor:pointer}
+      .tarjeta-poster h3{font-size:14.5px;margin:9px 2px 0;line-height:1.3}
+      .tarjeta-poster .etiquetas{margin-top:5px}
+      .tarjeta-poster .poster{aspect-ratio:2/3}
+      .tarjeta-poster .poster .p-titulo{font-size:18px}
+      .tarjeta-poster:hover .poster-img img,.tarjeta-poster:hover .poster{filter:brightness(1.15)}
+      .tarjeta-poster:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px;border-radius:10px}
+      /* Ficha de detalle */
+      .modal-detalle{max-width:720px;padding:0;position:relative}
+      .detalle-cerrar{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.65);color:#fff;font-size:16px;cursor:pointer}
+      .detalle-cab{display:flex;gap:18px;padding:20px 20px 0}
+      .detalle-poster{width:150px;flex:none;border-radius:10px;overflow:hidden}
+      .detalle-poster img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:2/3}
+      .detalle-poster .poster{aspect-ratio:2/3}
+      .detalle-info{flex:1;min-width:0}
+      .detalle-info h2{font-size:24px;margin-bottom:8px}
+      .detalle-info .desc{margin:10px 0}
+      .detalle-info .url-vista{margin:10px 0}
+      .detalle-cuerpo{padding:6px 20px 20px}
+      .detalle-temporada{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-weight:700}
+      .detalle-temporada select{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:44px}
+
       @media (max-width:760px){
         .hero{grid-template-columns:1fr;padding-top:20px}
         .hero-img{order:-1}
         .form-grid{grid-template-columns:1fr}
         .topnav .buscador{max-width:none;flex:1 1 100%;order:2}
         .rejilla{grid-template-columns:1fr 1fr;gap:14px}
+        #rejilla-peliculas,#rejilla-series{grid-template-columns:repeat(3,1fr);gap:12px}
         .rejilla-compacta{grid-template-columns:1fr 1fr}
         .tarjeta{padding:14px}
         .poster .p-titulo{font-size:18px}
       }
       @media (max-width:430px){
         .rejilla,.rejilla-compacta{grid-template-columns:1fr}
+        #rejilla-peliculas,#rejilla-series{grid-template-columns:repeat(2,1fr)}
       }
     </style>
   </head>
@@ -283,13 +309,13 @@
 
       <section class="bloque" id="peliculas">
         <div class="bloque-cab"><h2>Películas</h2><span class="conteo" id="conteo-peliculas"></span></div>
-        <p class="bloque-sub">Cine abierto y tu biblioteca familiar en Vimeus.</p>
+        <p class="bloque-sub">Toca una película para ver sus detalles y reproducirla.</p>
         <div class="rejilla" id="rejilla-peliculas"></div>
       </section>
 
       <section class="bloque" id="series">
         <div class="bloque-cab"><h2>Series</h2><span class="conteo" id="conteo-series"></span></div>
-        <p class="bloque-sub">Por episodios; cada URL se edita por separado.</p>
+        <p class="bloque-sub">Toca una serie para ver sus temporadas y episodios.</p>
         <div class="rejilla" id="rejilla-series"></div>
       </section>
 
@@ -384,6 +410,13 @@
         <p>Fuentes: lista pública de canales de <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">IPTV-org</a> y películas de cine abierto de la <a href="https://www.blender.org/about/projects/" target="_blank" rel="noopener">Blender Foundation</a>. Cada señal pertenece a su dueño y puede cambiar sin aviso; por eso cada tarjeta muestra su URL y permite editarla.</p>
       </footer>
     </main>
+
+    <div class="modal-fondo" id="modal-detalle-fondo" role="dialog" aria-modal="true" aria-label="Detalle">
+      <div class="modal modal-detalle">
+        <button class="detalle-cerrar" id="detalle-cerrar" type="button" aria-label="Cerrar">✕</button>
+        <div id="detalle-contenido"></div>
+      </div>
+    </div>
 
     <div class="modal-fondo" id="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
       <div class="modal">
@@ -1186,6 +1219,7 @@
         busqueda: "",
         actual: null,         // ítem en reproducción
         editando: null,
+        detalle: null,          // ficha abierta {tipo, id, temporada}
         fuenteDirecta: null   // URL directa resuelta del título de Vimeus en reproducción
       };
       var hls = null;
@@ -1308,16 +1342,12 @@
         var portada = item.poster
           ? '<div class="poster-img"><img src="'+escapar(item.poster)+'" alt="Póster de «'+escapar(ef.titulo)+'»" loading="lazy" /></div>'
           : '<div class="poster" style="--h:'+(item.h||215)+'"><div class="p-titulo">'+escapar(ef.titulo)+'</div><div class="p-datos">'+escapar(item.datos||"")+'</div></div>';
-        var html = '<article class="tarjeta">' + portada;
-        if (item.poster) html += '<h3>'+escapar(ef.titulo)+'</h3>';
+        var html = '<article class="tarjeta tarjeta-poster" tabindex="0" role="button" aria-label="'+escapar(ef.titulo)+'" data-accion="detalle" data-tipo="pelicula" data-id="'+item.id+'">' + portada;
+        html += '<h3>'+escapar(ef.titulo)+'</h3>';
         html += '<div class="etiquetas"><span class="etiqueta">'+escapar(ef.categoria||"Cine")+'</span>';
         if (item.personal) html += '<span class="etiqueta dorada">Agregada por ti</span>';
         if (ef.editado) html += '<span class="etiqueta editada">URL editada</span>';
-        html += '</div>';
-        if (ef.desc) html += '<p class="desc">'+escapar(ef.desc)+'</p>';
-        html += '<div class="url-vista">'+escapar(ef.url)+'</div>';
-        html += botonesAccion(item, {quitar: !!item.personal});
-        html += '</article>';
+        html += '</div></article>';
         return html;
       }
       function tarjetaExterno(item){
@@ -1337,12 +1367,18 @@
         return html;
       }
       function tarjetaSerie(serie){
-        var html = '<article class="tarjeta">';
-        if (serie.poster) html += '<div class="serie-cab"><img src="'+escapar(serie.poster)+'" alt="Póster de «'+escapar(serie.titulo)+'»" loading="lazy" /><h3>'+escapar(serie.titulo)+'</h3></div>';
-        else html += '<h3>'+escapar(serie.titulo)+'</h3>';
+        var portada = serie.poster
+          ? '<div class="poster-img"><img src="'+escapar(serie.poster)+'" alt="Póster de «'+escapar(serie.titulo)+'»" loading="lazy" /></div>'
+          : '<div class="poster" style="--h:'+(serie.h||215)+'"><div class="p-titulo">'+escapar(serie.titulo)+'</div><div class="p-datos">'+serie.episodios.length+' episodios</div></div>';
+        var html = '<article class="tarjeta tarjeta-poster" tabindex="0" role="button" aria-label="'+escapar(serie.titulo)+'" data-accion="detalle" data-tipo="serie" data-id="'+serie.id+'">' + portada;
+        html += '<h3>'+escapar(serie.titulo)+'</h3>';
         html += '<div class="etiquetas"><span class="etiqueta">'+escapar(serie.categoria)+'</span><span class="etiqueta dorada">'+serie.episodios.length+' episodios</span></div>';
-        if (serie.desc) html += '<p class="desc">'+escapar(serie.desc)+'</p>';
-        html += '<div class="episodios">';
+        html += '</article>';
+        return html;
+      }
+
+      /* ============ Ficha de detalle estilo Netflix ============ */
+      function agruparTemporadas(serie){
         var temporadas = {};
         var orden = [];
         serie.episodios.forEach(function(ep){
@@ -1354,25 +1390,102 @@
           temporadas[t].push({ep: ep, ef: ef, num: n, nombre: m && m[3] ? m[3] : "", titulo: ef.titulo});
         });
         orden.sort(function(a, b){ return a - b; });
-        orden.forEach(function(t, ti){
-          var eps = temporadas[t];
-          var tituloTemp = t === 0 ? "Episodios" : "Temporada " + t;
-          html += '<details class="temporada"' + (ti === 0 ? " open" : "") + '><summary>' + tituloTemp + ' · ' + eps.length + ' episodios</summary>';
-          eps.forEach(function(o){
-            var ep = o.ep;
-            var ef = o.ef;
-            var tituloCorto = o.num ? "Episodio " + o.num + (o.nombre ? " · " + o.nombre : "") : o.titulo;
-            html += '<div class="episodio"><span class="ep-num">' + (o.num ? "E" + o.num : "E–") + '</span><span class="ep-titulo">' + escapar(tituloCorto) + (ef.editado ? ' <span class="etiqueta editada">URL editada</span>' : '') + '</span>';
-            html += '<button class="btn btn-chico btn-primario" type="button" data-accion="play" data-id="' + ep.id + '">▶ Ver</button>';
-            html += '<button class="btn btn-chico btn-borde btn-fav" type="button" data-accion="fav" data-id="' + ep.id + '" aria-pressed="' + (estado.favoritos[ep.id] ? "true" : "false") + '" aria-label="Marcar episodio como favorito">' + (estado.favoritos[ep.id] ? "★" : "☆") + '</button>';
-            html += '<button class="btn btn-chico btn-borde" type="button" data-accion="editar" data-id="' + ep.id + '">✎ Editar URL</button></div>';
-            html += '<div class="url-vista">' + escapar(ef.url) + '</div>';
-          });
-          html += '</details>';
+        return {orden: orden, temporadas: temporadas};
+      }
+      function buscarSerie(id){
+        for (var i=0;i<SERIES.length;i++){ if (SERIES[i].id===id) return SERIES[i]; }
+        for (var j=0;j<estado.personales.length;j++){ var p = estado.personales[j]; if (p.coleccion==="serie" && p.id===id) return p; }
+        return null;
+      }
+      function episodiosDeTemporada(serie, t){
+        var g = agruparTemporadas(serie);
+        var eps = g.temporadas[t] || [];
+        var html = "";
+        eps.forEach(function(o){
+          var ep = o.ep;
+          var ef = o.ef;
+          var tituloCorto = o.num ? "Episodio " + o.num + (o.nombre ? " · " + o.nombre : "") : o.titulo;
+          html += '<div class="episodio"><span class="ep-num">' + (o.num ? "E" + o.num : "E–") + '</span><span class="ep-titulo">' + escapar(tituloCorto) + (ef.editado ? ' <span class="etiqueta editada">URL editada</span>' : '') + '</span>';
+          html += '<button class="btn btn-chico btn-primario" type="button" data-accion="play" data-id="' + ep.id + '">▶ Ver</button>';
+          html += '<button class="btn btn-chico btn-borde btn-fav" type="button" data-accion="fav" data-id="' + ep.id + '" aria-pressed="' + (estado.favoritos[ep.id] ? "true" : "false") + '" aria-label="Marcar episodio como favorito">' + (estado.favoritos[ep.id] ? "★" : "☆") + '</button>';
+          html += '<button class="btn btn-chico btn-borde" type="button" data-accion="editar" data-id="' + ep.id + '">✎ Editar URL</button></div>';
+          html += '<div class="url-vista">' + escapar(ef.url) + '</div>';
         });
-        html += '</div></article>';
         return html;
       }
+      function contenidoDetallePelicula(item){
+        var ef = efectivo(item);
+        var portada = item.poster
+          ? '<img src="'+escapar(item.poster)+'" alt="Póster de «'+escapar(ef.titulo)+'»" />'
+          : '<div class="poster" style="--h:'+(item.h||215)+'"><div class="p-titulo">'+escapar(ef.titulo)+'</div><div class="p-datos">'+escapar(item.datos||"")+'</div></div>';
+        var html = '<div class="detalle-cab"><div class="detalle-poster">' + portada + '</div><div class="detalle-info">';
+        html += '<h2>'+escapar(ef.titulo)+'</h2>';
+        html += '<div class="etiquetas"><span class="etiqueta">'+escapar(ef.categoria||"Cine")+'</span>';
+        if (item.personal) html += '<span class="etiqueta dorada">Agregada por ti</span>';
+        if (ef.editado) html += '<span class="etiqueta editada">URL editada</span>';
+        html += '</div>';
+        if (ef.desc) html += '<p class="desc">'+escapar(ef.desc)+'</p>';
+        html += '<div class="url-vista">'+escapar(ef.url)+'</div>';
+        html += botonesAccion(item, {quitar: !!item.personal});
+        html += '</div></div>';
+        return html;
+      }
+      function contenidoDetalleSerie(serie, temporada){
+        var g = agruparTemporadas(serie);
+        if (!g.temporadas[temporada]) temporada = g.orden[0];
+        var portada = serie.poster
+          ? '<img src="'+escapar(serie.poster)+'" alt="Póster de «'+escapar(serie.titulo)+'»" />'
+          : '<div class="poster" style="--h:'+(serie.h||215)+'"><div class="p-titulo">'+escapar(serie.titulo)+'</div><div class="p-datos">'+serie.episodios.length+' episodios</div></div>';
+        var primero = serie.episodios[0];
+        var html = '<div class="detalle-cab"><div class="detalle-poster">' + portada + '</div><div class="detalle-info">';
+        html += '<h2>'+escapar(serie.titulo)+'</h2>';
+        html += '<div class="etiquetas"><span class="etiqueta">'+escapar(serie.categoria)+'</span><span class="etiqueta dorada">'+serie.episodios.length+' episodios</span></div>';
+        if (serie.desc) html += '<p class="desc">'+escapar(serie.desc)+'</p>';
+        if (primero) html += '<div class="acciones"><button class="btn btn-primario" type="button" data-accion="play" data-id="'+primero.id+'">▶ Ver desde el principio</button></div>';
+        html += '</div></div>';
+        html += '<div class="detalle-cuerpo"><div class="detalle-temporada"><label for="detalle-temporada">Temporada</label><select id="detalle-temporada">';
+        g.orden.forEach(function(t){
+          var nombre = t === 0 ? "Episodios" : "Temporada " + t;
+          html += '<option value="'+t+'"'+(t===temporada?' selected':'')+'>'+nombre+' · '+g.temporadas[t].length+' episodios</option>';
+        });
+        html += '</select></div><div class="episodios" id="detalle-episodios">' + episodiosDeTemporada(serie, temporada) + '</div></div>';
+        return html;
+      }
+      function abrirDetalle(tipo, id, temporada){
+        var contenido = "";
+        if (tipo === "pelicula"){
+          var item = buscarItem(id);
+          if (!item) return;
+          estado.detalle = {tipo: "pelicula", id: id};
+          contenido = contenidoDetallePelicula(item);
+        } else {
+          var serie = buscarSerie(id);
+          if (!serie) return;
+          var g = agruparTemporadas(serie);
+          if (temporada === undefined || !g.temporadas[temporada]) temporada = g.orden[0];
+          estado.detalle = {tipo: "serie", id: id, temporada: temporada};
+          contenido = contenidoDetalleSerie(serie, temporada);
+        }
+        $("detalle-contenido").innerHTML = contenido;
+        $("modal-detalle-fondo").classList.add("abierto");
+      }
+      function cerrarDetalle(){ $("modal-detalle-fondo").classList.remove("abierto"); estado.detalle = null; }
+      $("detalle-cerrar").addEventListener("click", cerrarDetalle);
+      $("modal-detalle-fondo").addEventListener("click", function(ev){ if (ev.target === this) cerrarDetalle(); });
+      document.addEventListener("change", function(ev){
+        if (ev.target && ev.target.id === "detalle-temporada" && estado.detalle && estado.detalle.tipo === "serie"){
+          var serie = buscarSerie(estado.detalle.id);
+          if (!serie) return;
+          estado.detalle.temporada = +ev.target.value;
+          $("detalle-episodios").innerHTML = episodiosDeTemporada(serie, estado.detalle.temporada);
+        }
+      });
+      document.addEventListener("keydown", function(ev){
+        if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.matches && ev.target.matches('[data-accion="detalle"]')){
+          ev.preventDefault();
+          abrirDetalle(ev.target.getAttribute("data-tipo"), ev.target.getAttribute("data-id"));
+        }
+      });
 
       /* ============ Render ============ */
       function renderChips(){
@@ -1412,7 +1525,7 @@
         });
         var pers = estado.personales.filter(function(p){ return p.coleccion==="serie"; });
         var html = visibles.map(tarjetaSerie).join("");
-        pers.forEach(function(s){ if (coincide(s)) html += tarjetaSerie({titulo: efectivo(s).titulo, categoria: s.categoria, desc: s.desc, episodios: s.episodios}); });
+        pers.forEach(function(s){ if (coincide(s)) html += tarjetaSerie(Object.assign({}, s, {titulo: efectivo(s).titulo})); });
         $("rejilla-series").innerHTML = html || '<div class="vacio" style="grid-column:1/-1">Ninguna serie coincide con la búsqueda.</div>';
         var total = visibles.length + pers.length;
         $("conteo-series").textContent = total + (total===1 ? " serie" : " series");
@@ -1684,6 +1797,7 @@
         if (nuevo.url || nuevo.titulo) estado.overrides[id] = nuevo; else delete estado.overrides[id];
         cerrarEditor();
         renderTodo();
+        if (estado.detalle) abrirDetalle(estado.detalle.tipo, estado.detalle.id, estado.detalle.temporada);
         toast(nuevo.url ? "URL actualizada. La tarjeta quedó marcada como «URL editada»." : "Cambios guardados.");
         if (estado.actual && estado.actual.id === id) reproducir(id);
       }
@@ -1694,12 +1808,13 @@
         var id = estado.editando.id;
         delete estado.overrides[id];
         cerrarEditor(); renderTodo();
+        if (estado.detalle) abrirDetalle(estado.detalle.tipo, estado.detalle.id, estado.detalle.temporada);
         toast("Se restableció la URL original.");
         if (estado.actual && estado.actual.id === id) reproducir(id);
       });
       $("edit-cancelar").addEventListener("click", cerrarEditor);
       $("modal-fondo").addEventListener("click", function(ev){ if (ev.target === this) cerrarEditor(); });
-      document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") cerrarEditor(); });
+      document.addEventListener("keydown", function(ev){ if (ev.key === "Escape"){ cerrarEditor(); cerrarDetalle(); } });
 
       /* ============ Acciones globales de tarjetas ============ */
       document.addEventListener("click", function(ev){
@@ -1707,7 +1822,8 @@
         if (btn){
           var id = btn.getAttribute("data-id");
           var acc = btn.getAttribute("data-accion");
-          if (acc === "play") reproducir(id);
+          if (acc === "play"){ cerrarDetalle(); reproducir(id); }
+          else if (acc === "detalle") abrirDetalle(btn.getAttribute("data-tipo"), id);
           else if (acc === "abrir"){
             var it = buscarItem(id);
             if (it){
@@ -1720,12 +1836,14 @@
           else if (acc === "fav"){
             if (estado.favoritos[id]) delete estado.favoritos[id]; else estado.favoritos[id] = true;
             renderTodo();
+            if (estado.detalle) abrirDetalle(estado.detalle.tipo, estado.detalle.id, estado.detalle.temporada);
             toast(estado.favoritos[id] ? "Agregado a favoritos." : "Quitado de favoritos.");
           }
           else if (acc === "quitar"){
             estado.personales = estado.personales.filter(function(p){ return p.id !== id; });
             delete estado.favoritos[id]; delete estado.overrides[id];
             if (estado.actual && estado.actual.id === id) detener();
+            if (estado.detalle && estado.detalle.id === id) cerrarDetalle();
             renderTodo();
             toast("Se quitó del catálogo de esta sesión.");
           }
