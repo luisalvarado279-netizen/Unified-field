@@ -1,0 +1,32 @@
+{
+  "name": "Unified Field",
+  "short_name": "Unified Field",
+  "description": "Canales en vivo en español, películas y series para toda la familia, en un solo lugar.",
+  "lang": "es",
+  "start_url": "https://luisalvarado279-netizen.github.io/Unified-field/",
+  "scope": "https://luisalvarado279-netizen.github.io/Unified-field/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0E0E10",
+  "theme_color": "#0E0E10",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
