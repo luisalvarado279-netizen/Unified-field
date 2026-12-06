@@ -39,6 +39,7 @@ exports.handler = async (event) => {
   text = text.split("\n").map((line) => {
     const l = line.trim();
     if (!l || l.startsWith("#")) return line;
+    if (l.startsWith(selfBase) || l.startsWith("http")) return line;
     const abs = new URL(l, target).toString();
     return selfBase + encodeURIComponent(abs);
   }).join("\n");
