@@ -471,6 +471,72 @@
         </div>
 
 
+
+                <div class="panel" id="plug-play" style="margin-top:16px">
+          <h3 style="font-size:19px;margin-bottom:6px">Agregar por Vimeus (Plug &amp; Play)</h3>
+          <p class="alcance" style="margin:0 0 12px">Busca por nombre y elige el título: la página arma sola el reproductor de Vimeus. La clave de Vimeus NO se pega aquí: se sigue usando la guardada en «Clave de Vimeus» en este aparato.</p>
+          <div>
+            <div class="form-grid">
+              <label class="campo ancho">Buscar por nombre
+                <input id="pp-busqueda" type="text" maxlength="90" placeholder="Ej. Avengers: Era de Ultrón" />
+              </label>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-primario" type="button" id="pp-buscar">Buscar</button>
+              <span class="alcance">Busca películas y series a la vez. Elige un resultado y revisa los datos antes de agregar.</span>
+            </div>
+            <p class="ayuda" id="pp-sin-clave" style="margin:12px 0 0">Todavía no hay clave de TMDB en este aparato, así que la búsqueda por nombre está apagada. Es gratis: crea una cuenta en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org → Ajustes → API</a>, pide la clave y copia la «API Key (v3 auth)» (la corta, de 32 caracteres; no el token largo). Pégala abajo en «Clave de TMDB» y toca Buscar. Sin clave, igual puedes agregar directo con el ID de TMDB.</p>
+            <div id="pp-resultados" class="oculto" style="margin-top:12px"></div>
+            <div class="form-grid" style="margin-top:14px">
+              <label class="campo ancho">Clave de TMDB (solo para buscar por nombre)
+                <input id="pp-tmdb-key" type="password" autocomplete="off" placeholder="Se guarda solo en este aparato, nunca en la página" />
+                <span class="ayuda" id="pp-tmdb-estado">Sin clave de TMDB guardada en este aparato.</span>
+              </label>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-borde btn-quitar" type="button" id="pp-borrar-tmdb-key">Borrar clave TMDB</button>
+            </div>
+          </div>
+          <h3 style="font-size:17px;margin:18px 0 6px">O agregar directo por ID</h3>
+          <form id="form-plug-play">
+            <div class="form-grid">
+              <label class="campo">Tipo
+                <select id="pp-tipo">
+                  <option value="pelicula">Película</option>
+                  <option value="serie">Serie</option>
+                </select>
+              </label>
+              <label class="campo">ID de TMDB (número)
+                <input id="pp-tmdb" type="text" inputmode="numeric" placeholder="Ej. 99861" />
+                <span class="ayuda">Se copia de la URL en themoviedb.org, por ejemplo el 99861 de /movie/99861-...</span>
+              </label>
+              <label class="campo">ID de IMDb (opcional, alternativo)
+                <input id="pp-imdb" type="text" placeholder="Ej. tt0110912" />
+                <span class="ayuda">Si pones los dos, se usa el de TMDB.</span>
+              </label>
+              <label class="campo">Título (opcional)
+                <input id="pp-titulo" type="text" maxlength="90" placeholder="Si queda vacío se usa «Película TMDB 99861»" />
+              </label>
+              <label class="campo">Categoría (opcional)
+                <input id="pp-categoria" type="text" maxlength="30" placeholder="Ej. Cine, Marvel, Drama…" />
+              </label>
+              <label class="campo">Descripción (opcional)
+                <input id="pp-desc" type="text" maxlength="140" placeholder="Una línea sobre el contenido" />
+              </label>
+              <label class="campo oculto" id="pp-campo-temporada">Temporada
+                <input id="pp-temporada" type="number" min="1" step="1" value="1" />
+              </label>
+              <label class="campo oculto" id="pp-campo-episodio">Episodio
+                <input id="pp-episodio" type="number" min="1" step="1" value="1" />
+              </label>
+            </div>
+            <div class="form-acciones">
+              <button class="btn btn-primario" type="button" id="pp-agregar">Agregar con Vimeus</button>
+              <span class="alcance">Lo que agregues se guarda solo en este aparato, como los demás agregados.</span>
+            </div>
+          </form>
+        </div>
+
         <div class="panel" style="margin-top:16px">
           <h3 style="font-size:19px;margin-bottom:6px">Importar una lista</h3>
           <p class="alcance" style="margin:0 0 12px">Pega una lista o elige un archivo .json, .csv o .txt. Acepta líneas «Título | https://…», CSV con columnas titulo,url,categoria,tipo,desc y JSON de títulos. Se revisan duplicados y solo se aceptan enlaces HTTPS. Importa solo contenido que tengas derecho a compartir.</p>
@@ -2427,6 +2493,214 @@
       }
       $("add-guardar").addEventListener("click", agregarContenido);
       $("form-agregar").addEventListener("submit", function(ev){ ev.preventDefault(); agregarContenido(); });
+
+      /* ============ Agregar por Vimeus (Plug & Play, sin WordPress) ============ */
+      /* La clave de Vimeus NO se pega ni se guarda aquí: al reproducir,
+         urlParaReproducir() agrega sola la guardada en «Clave de Vimeus».
+         La clave de TMDB, si se escribe, solo vive en localStorage de
+         este aparato y nunca se escribe en este archivo. */
+      var TMDB_LS = "unified-field-tmdb-key";
+      function ppObtenerClaveTmdb(){
+        try { return (localStorage.getItem(TMDB_LS) || "").trim(); } catch(e){ return ""; }
+      }
+      function ppPintarEstadoTmdb(){
+        var hay = !!ppObtenerClaveTmdb();
+        var el = $("pp-tmdb-estado");
+        if (el) el.textContent = hay ? "Hay una clave de TMDB guardada en este aparato (solo para buscar por nombre)." : "Sin clave de TMDB guardada en este aparato.";
+        var aviso = $("pp-sin-clave");
+        if (aviso) aviso.classList.toggle("oculto", hay);
+      }
+      function ppActualizarTemporada(){
+        var esSerie = $("pp-tipo").value === "serie";
+        $("pp-campo-temporada").classList.toggle("oculto", !esSerie);
+        $("pp-campo-episodio").classList.toggle("oculto", !esSerie);
+      }
+      function ppNumeroEntero(valor, defecto){
+        var n = parseInt(valor, 10);
+        return (isNaN(n) || n < 1) ? defecto : n;
+      }
+      function ppIdDesdeUrl(url){
+        if (!url) return null;
+        var m = String(url).match(/[?&](tmdb|imdb)=([^&]+)/i);
+        return m ? { tipo: m[1].toLowerCase(), id: decodeURIComponent(m[2]) } : null;
+      }
+      /* Construye la URL de Vimeus SIN view_key (la clave se agrega sola
+         al reproducir, con urlParaReproducir()). */
+      function construirUrlVimeus(tipo, idParam, temporada, episodio){
+        var base = "https://vimeus.net/e/" + (tipo === "serie" ? "serie" : "movie");
+        var q = idParam.tipo === "imdb" ? "imdb=" + encodeURIComponent(idParam.id) : "tmdb=" + encodeURIComponent(idParam.id);
+        if (tipo === "serie") q += "&se=" + ppNumeroEntero(temporada, 1) + "&ep=" + ppNumeroEntero(episodio, 1);
+        return base + "?" + q;
+      }
+      function ppBuscarSeriePersonal(idParam){
+        for (var i = 0; i < estado.personales.length; i++){
+          var s = estado.personales[i];
+          if (!s || s.coleccion !== "serie" || !s.episodios) continue;
+          for (var j = 0; j < s.episodios.length; j++){
+            var p = ppIdDesdeUrl(s.episodios[j].url);
+            if (p && p.tipo === idParam.tipo && p.id === idParam.id) return s;
+          }
+        }
+        return null;
+      }
+      function ppExisteEnCatalogo(tipo, idParam){
+        if (tipo === "pelicula"){
+          for (var i = 0; i < PELICULAS.length; i++){
+            var p = ppIdDesdeUrl(PELICULAS[i].url);
+            if (p && p.tipo === idParam.tipo && p.id === idParam.id) return PELICULAS[i].titulo;
+          }
+        } else {
+          for (var k = 0; k < SERIES.length; k++){
+            var s = SERIES[k];
+            for (var j = 0; j < s.episodios.length; j++){
+              var q = ppIdDesdeUrl(s.episodios[j].url);
+              if (q && q.tipo === idParam.tipo && q.id === idParam.id) return s.titulo;
+            }
+          }
+        }
+        return null;
+      }
+      function agregarConVimeus(){
+        var tipo = $("pp-tipo").value === "serie" ? "serie" : "pelicula";
+        var tmdb = $("pp-tmdb").value.trim();
+        var imdb = $("pp-imdb").value.trim();
+        var idParam = null;
+        if (/^[0-9]+$/.test(tmdb)) idParam = { tipo: "tmdb", id: tmdb };
+        else if (tmdb){ toast("El ID de TMDB debe ser solo números, por ejemplo 99861."); return; }
+        if (!idParam){
+          if (/^tt[0-9]+$/i.test(imdb)) idParam = { tipo: "imdb", id: imdb.toLowerCase() };
+          else if (imdb){ toast("El ID de IMDb debe ser como tt0110912."); return; }
+        }
+        if (!idParam){ toast("Pega el ID de TMDB o el de IMDb."); return; }
+        var temporada = ppNumeroEntero($("pp-temporada").value, 1);
+        var episodio = ppNumeroEntero($("pp-episodio").value, 1);
+        var url = sinViewKey(construirUrlVimeus(tipo, idParam, temporada, episodio));
+        if (!esHttps(url)){ toast("No se pudo armar la URL de Vimeus."); return; }
+        var etiquetaId = idParam.tipo === "imdb" ? "IMDb " + idParam.id : "TMDB " + idParam.id;
+        var titulo = $("pp-titulo").value.trim() || (tipo === "serie" ? "Serie " + etiquetaId : "Película " + etiquetaId);
+        var categoria = $("pp-categoria").value.trim() || (tipo === "serie" ? "Serie" : "Cine");
+        var desc = $("pp-desc").value.trim();
+        var enCatalogo = ppExisteEnCatalogo(tipo, idParam);
+        if (enCatalogo){
+          toast("«" + enCatalogo + "» ya está en el catálogo.");
+          document.getElementById(tipo === "serie" ? "series" : "peliculas").scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (tipo === "pelicula"){
+          for (var i = 0; i < estado.personales.length; i++){
+            var p = estado.personales[i];
+            if (p && p.coleccion === "pelicula" && p.url === url){
+              toast("Esa película ya la agregaste.");
+              document.getElementById("peliculas").scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+          }
+          var id = nuevoIdPersonal();
+          estado.personales.push({ id: id, coleccion: "pelicula", personal: true, titulo: titulo, categoria: categoria, tipo: "externo", referrer: "origin", url: url, desc: desc, datos: "Película · Vimeus · " + etiquetaId, h: 205 });
+          guardarBiblioteca(); renderTodo();
+          toast("«" + titulo + "» se agregó con Vimeus y quedó guardado en este aparato.");
+          document.getElementById("peliculas").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          var tituloEp = "Temporada " + temporada + " · Episodio " + episodio;
+          var serie = ppBuscarSeriePersonal(idParam);
+          if (serie){
+            for (var j = 0; j < serie.episodios.length; j++){
+              if (serie.episodios[j].url === url || serie.episodios[j].titulo === tituloEp){
+                toast("Ese episodio ya está en «" + serie.titulo + "».");
+                document.getElementById("series").scrollIntoView({ behavior: "smooth", block: "start" });
+                return;
+              }
+            }
+            serie.episodios.push({ id: nuevoIdPersonal(), titulo: tituloEp, tipo: "externo", url: url });
+            guardarBiblioteca(); renderTodo();
+            toast("«" + tituloEp + "» se agregó a «" + serie.titulo + "» y quedó guardado en este aparato.");
+            document.getElementById("series").scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            var sid = nuevoIdPersonal();
+            estado.personales.push({ id: sid, coleccion: "serie", personal: true, titulo: titulo, categoria: categoria, desc: desc, episodios: [{ id: sid + "-e1", titulo: tituloEp, tipo: "externo", url: url }] });
+            guardarBiblioteca(); renderTodo();
+            toast("«" + titulo + "» se agregó con Vimeus y quedó guardado en este aparato.");
+            document.getElementById("series").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        $("form-plug-play").reset();
+        ppActualizarTemporada();
+      }
+      /* Busca por nombre en películas Y series a la vez y mezcla los
+         resultados ordenados por popularidad. Al elegir uno, rellena
+         tipo, ID de TMDB, título, categoría y descripción. */
+      function ppBuscarPorNombre(){
+        var q = $("pp-busqueda").value.trim();
+        if (!q){ toast("Escribe el nombre a buscar."); return; }
+        var claveCampo = $("pp-tmdb-key").value.trim();
+        if (claveCampo){
+          try { localStorage.setItem(TMDB_LS, claveCampo); } catch(e){ toast("Este navegador no permitió guardar la clave de TMDB."); return; }
+          $("pp-tmdb-key").value = "";
+          ppPintarEstadoTmdb();
+        }
+        var clave = ppObtenerClaveTmdb();
+        if (!clave){
+          ppPintarEstadoTmdb();
+          toast("Falta la clave de TMDB: es gratis en themoviedb.org, Ajustes → API. Sin clave, agrega directo con el ID de TMDB.");
+          return;
+        }
+        var caja = $("pp-resultados");
+        caja.classList.remove("oculto");
+        caja.textContent = "Buscando en TMDB…";
+        function ppBuscarTmdb(ruta){
+          return fetch("https://api.themoviedb.org/3/" + ruta + "?api_key=" + encodeURIComponent(clave) + "&language=es-MX&query=" + encodeURIComponent(q))
+            .then(function(r){ if (!r.ok) throw new Error("tmdb " + r.status); return r.json(); });
+        }
+        Promise.all([ppBuscarTmdb("search/movie"), ppBuscarTmdb("search/tv")])
+          .then(function(respuestas){
+            var todos = [];
+            (respuestas[0].results || []).forEach(function(r){ todos.push({ id: r.id, nombre: r.title || "", fecha: r.release_date || "", overview: r.overview || "", popularidad: r.popularity || 0, tipo: "pelicula" }); });
+            (respuestas[1].results || []).forEach(function(r){ todos.push({ id: r.id, nombre: r.name || "", fecha: r.first_air_date || "", overview: r.overview || "", popularidad: r.popularity || 0, tipo: "serie" }); });
+            todos = todos.filter(function(r){ return r.nombre; });
+            todos.sort(function(a, b){ return b.popularidad - a.popularidad; });
+            todos = todos.slice(0, 8);
+            caja.textContent = "";
+            if (!todos.length){ caja.textContent = "TMDB no encontró nada con ese nombre."; return; }
+            todos.forEach(function(r){
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "btn btn-borde";
+              b.style.display = "block";
+              b.style.width = "100%";
+              b.style.textAlign = "left";
+              b.style.margin = "0 0 6px";
+              b.textContent = r.nombre + (r.fecha ? " (" + r.fecha.slice(0, 4) + ")" : "") + " · " + (r.tipo === "serie" ? "Serie" : "Película") + " · TMDB " + r.id;
+              b.addEventListener("click", function(){
+                $("pp-tipo").value = r.tipo;
+                $("pp-tmdb").value = String(r.id);
+                $("pp-imdb").value = "";
+                $("pp-titulo").value = r.nombre;
+                if (!$("pp-categoria").value.trim()) $("pp-categoria").value = r.tipo === "serie" ? "Serie" : "Cine";
+                if (r.overview) $("pp-desc").value = String(r.overview).slice(0, 140);
+                ppActualizarTemporada();
+                caja.classList.add("oculto");
+                caja.textContent = "";
+                toast("Listo: revisa los datos y toca «Agregar con Vimeus».");
+              });
+              caja.appendChild(b);
+            });
+          })
+          .catch(function(){ caja.textContent = "No se pudo buscar en TMDB. Revisa la clave de TMDB y tu conexión."; toast("No se pudo buscar en TMDB."); });
+      }
+      $("pp-tipo").addEventListener("change", ppActualizarTemporada);
+      $("pp-agregar").addEventListener("click", agregarConVimeus);
+      $("form-plug-play").addEventListener("submit", function(ev){ ev.preventDefault(); agregarConVimeus(); });
+      $("pp-buscar").addEventListener("click", ppBuscarPorNombre);
+      $("pp-busqueda").addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); ppBuscarPorNombre(); } });
+      $("pp-borrar-tmdb-key").addEventListener("click", function(){
+        try { localStorage.removeItem(TMDB_LS); } catch(e){}
+        $("pp-tmdb-key").value = "";
+        ppPintarEstadoTmdb();
+        toast("Clave de TMDB borrada de este aparato.");
+      });
+      ppActualizarTemporada();
+      ppPintarEstadoTmdb();
+
 
 
       /* ============ Importar una lista ============ */
