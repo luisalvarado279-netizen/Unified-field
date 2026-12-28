@@ -482,10 +482,11 @@
               </label>
             </div>
             <div class="form-acciones">
-              <button class="btn btn-primario" type="button" id="pp-buscar">Buscar</button>
-              <span class="alcance">Busca películas y series a la vez. Elige un resultado y revisa los datos antes de agregar.</span>
+              <button class="btn btn-primario" type="button" id="pp-buscar">Buscar en TMDB</button>
+              <button class="btn btn-dorado" type="button" id="pp-buscar-cinemeta">Buscar en Cinemeta</button>
+              <span class="alcance">Busca películas y series a la vez. Elige un resultado y revisa los datos antes de agregar. Cinemeta no pide clave; TMDB sí (abajo).</span>
             </div>
-            <p class="ayuda" id="pp-sin-clave" style="margin:12px 0 0">Todavía no hay clave de TMDB en este aparato, así que la búsqueda por nombre está apagada. Es gratis: crea una cuenta en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org → Ajustes → API</a>, pide la clave y copia la «API Key (v3 auth)» (la corta, de 32 caracteres; no el token largo). Pégala abajo en «Clave de TMDB» y toca Buscar. Sin clave, igual puedes agregar directo con el ID de TMDB.</p>
+            <p class="ayuda" id="pp-sin-clave" style="margin:12px 0 0">Todavía no hay clave de TMDB en este aparato, así que la búsqueda por nombre está apagada. Es gratis: crea una cuenta en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org → Ajustes → API</a>, pide la clave y copia la «API Key (v3 auth)» (la corta, de 32 caracteres; no el token largo). Pégala abajo en «Clave de TMDB» y toca Buscar. Sin clave, igual puedes buscar con Cinemeta (botón dorado, no pide clave) o agregar directo con el ID de TMDB.</p>
             <div id="pp-resultados" class="oculto" style="margin-top:12px"></div>
             <div class="form-grid" style="margin-top:14px">
               <label class="campo ancho">Clave de TMDB (solo para buscar por nombre)
@@ -2498,8 +2499,18 @@
       /* La clave de Vimeus NO se pega ni se guarda aquí: al reproducir,
          urlParaReproducir() agrega sola la guardada en «Clave de Vimeus».
          La clave de TMDB, si se escribe, solo vive en localStorage de
-         este aparato y nunca se escribe en este archivo. */
+         este aparato y nunca se escribe en este archivo.
+         Cinemeta (addon oficial de catálogo de Stremio,
+         v3-cinemeta.strem.io) no pide clave ni cuenta: es la búsqueda
+         por nombre sin clave. Cinemeta solo da metadatos (título, año,
+         póster, descripción); el video sigue siendo por Vimeus, con
+         su ID de IMDb (tt...). */
       var TMDB_LS = "unified-field-tmdb-key";
+      /* Póster elegido en la búsqueda por nombre (URL TMDB w500).
+         Vive solo en memoria de esta página; se limpia al agregar
+         y al hacer una búsqueda nueva. Sin búsqueda por nombre queda
+         vacío y el título usa el póster genérico, como antes. */
+      var ppPosterElegido = "";
       function ppObtenerClaveTmdb(){
         try { return (localStorage.getItem(TMDB_LS) || "").trim(); } catch(e){ return ""; }
       }
@@ -2596,7 +2607,9 @@
             }
           }
           var id = nuevoIdPersonal();
-          estado.personales.push({ id: id, coleccion: "pelicula", personal: true, titulo: titulo, categoria: categoria, tipo: "externo", referrer: "origin", url: url, desc: desc, datos: "Película · Vimeus · " + etiquetaId, h: 205 });
+          var peliculaNueva = { id: id, coleccion: "pelicula", personal: true, titulo: titulo, categoria: categoria, tipo: "externo", referrer: "origin", url: url, desc: desc, datos: "Película · Vimeus · " + etiquetaId, h: 205 };
+          if (ppPosterElegido) peliculaNueva.poster = ppPosterElegido;
+          estado.personales.push(peliculaNueva);
           guardarBiblioteca(); renderTodo();
           toast("«" + titulo + "» se agregó con Vimeus y quedó guardado en este aparato.");
           document.getElementById("peliculas").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2612,24 +2625,29 @@
               }
             }
             serie.episodios.push({ id: nuevoIdPersonal(), titulo: tituloEp, tipo: "externo", url: url });
+            if (ppPosterElegido && !serie.poster) serie.poster = ppPosterElegido;
             guardarBiblioteca(); renderTodo();
             toast("«" + tituloEp + "» se agregó a «" + serie.titulo + "» y quedó guardado en este aparato.");
             document.getElementById("series").scrollIntoView({ behavior: "smooth", block: "start" });
           } else {
             var sid = nuevoIdPersonal();
-            estado.personales.push({ id: sid, coleccion: "serie", personal: true, titulo: titulo, categoria: categoria, desc: desc, episodios: [{ id: sid + "-e1", titulo: tituloEp, tipo: "externo", url: url }] });
+            var serieNueva = { id: sid, coleccion: "serie", personal: true, titulo: titulo, categoria: categoria, desc: desc, episodios: [{ id: sid + "-e1", titulo: tituloEp, tipo: "externo", url: url }] };
+            if (ppPosterElegido) serieNueva.poster = ppPosterElegido;
+            estado.personales.push(serieNueva);
             guardarBiblioteca(); renderTodo();
             toast("«" + titulo + "» se agregó con Vimeus y quedó guardado en este aparato.");
             document.getElementById("series").scrollIntoView({ behavior: "smooth", block: "start" });
           }
         }
         $("form-plug-play").reset();
+        ppPosterElegido = "";
         ppActualizarTemporada();
       }
       /* Busca por nombre en películas Y series a la vez y mezcla los
          resultados ordenados por popularidad. Al elegir uno, rellena
          tipo, ID de TMDB, título, categoría y descripción. */
       function ppBuscarPorNombre(){
+        ppPosterElegido = "";
         var q = $("pp-busqueda").value.trim();
         if (!q){ toast("Escribe el nombre a buscar."); return; }
         var claveCampo = $("pp-tmdb-key").value.trim();
@@ -2654,8 +2672,8 @@
         Promise.all([ppBuscarTmdb("search/movie"), ppBuscarTmdb("search/tv")])
           .then(function(respuestas){
             var todos = [];
-            (respuestas[0].results || []).forEach(function(r){ todos.push({ id: r.id, nombre: r.title || "", fecha: r.release_date || "", overview: r.overview || "", popularidad: r.popularity || 0, tipo: "pelicula" }); });
-            (respuestas[1].results || []).forEach(function(r){ todos.push({ id: r.id, nombre: r.name || "", fecha: r.first_air_date || "", overview: r.overview || "", popularidad: r.popularity || 0, tipo: "serie" }); });
+            (respuestas[0].results || []).forEach(function(r){ todos.push({ id: r.id, nombre: r.title || "", fecha: r.release_date || "", overview: r.overview || "", popularidad: r.popularity || 0, tipo: "pelicula", poster_path: r.poster_path || "" }); });
+            (respuestas[1].results || []).forEach(function(r){ todos.push({ id: r.id, nombre: r.name || "", fecha: r.first_air_date || "", overview: r.overview || "", popularidad: r.popularity || 0, tipo: "serie", poster_path: r.poster_path || "" }); });
             todos = todos.filter(function(r){ return r.nombre; });
             todos.sort(function(a, b){ return b.popularidad - a.popularidad; });
             todos = todos.slice(0, 8);
@@ -2677,6 +2695,7 @@
                 $("pp-titulo").value = r.nombre;
                 if (!$("pp-categoria").value.trim()) $("pp-categoria").value = r.tipo === "serie" ? "Serie" : "Cine";
                 if (r.overview) $("pp-desc").value = String(r.overview).slice(0, 140);
+                ppPosterElegido = r.poster_path ? "https://image.tmdb.org/t/p/w500" + r.poster_path : "";
                 ppActualizarTemporada();
                 caja.classList.add("oculto");
                 caja.textContent = "";
@@ -2690,8 +2709,70 @@
       $("pp-tipo").addEventListener("change", ppActualizarTemporada);
       $("pp-agregar").addEventListener("click", agregarConVimeus);
       $("form-plug-play").addEventListener("submit", function(ev){ ev.preventDefault(); agregarConVimeus(); });
+      /* Busca por nombre en Cinemeta (sin clave): catálogo de películas
+         y de series a la vez. Cinemeta devuelve metas con id IMDb (tt...),
+         name, releaseInfo y poster (images.metahub.space); la descripción
+         NO viene en el catálogo, se completa con el endpoint de metadatos
+         al elegir el resultado. Al elegir uno, se limpia el campo TMDB:
+         manda el IMDb, porque construirUrlVimeus() usa TMDB si los dos
+         están puestos. */
+      function ppBuscarPorNombreCinemeta(){
+        ppPosterElegido = "";
+        var q = $("pp-busqueda").value.trim();
+        if (!q){ toast("Escribe el nombre a buscar."); return; }
+        var caja = $("pp-resultados");
+        caja.classList.remove("oculto");
+        caja.textContent = "Buscando en Cinemeta…";
+        function ppBuscarCinemeta(tipo){
+          return fetch("https://v3-cinemeta.strem.io/catalog/" + tipo + "/top/search=" + encodeURIComponent(q) + ".json")
+            .then(function(r){ if (!r.ok) throw new Error("cinemeta " + r.status); return r.json(); });
+        }
+        Promise.all([ppBuscarCinemeta("movie"), ppBuscarCinemeta("series")])
+          .then(function(respuestas){
+            var todos = [];
+            (respuestas[0].metas || []).forEach(function(m){ todos.push({ id: m.id || m.imdb_id || "", nombre: m.name || "", fecha: m.releaseInfo || "", poster: m.poster || "", tipo: "pelicula" }); });
+            (respuestas[1].metas || []).forEach(function(m){ todos.push({ id: m.id || m.imdb_id || "", nombre: m.name || "", fecha: m.releaseInfo || "", poster: m.poster || "", tipo: "serie" }); });
+            todos = todos.filter(function(r){ return r.nombre && /^tt[0-9]+$/i.test(r.id); });
+            todos = todos.slice(0, 8);
+            caja.textContent = "";
+            if (!todos.length){ caja.textContent = "Cinemeta no encontró nada con ese nombre."; return; }
+            todos.forEach(function(r){
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "btn btn-borde";
+              b.style.display = "block";
+              b.style.width = "100%";
+              b.style.textAlign = "left";
+              b.style.margin = "0 0 6px";
+              b.textContent = r.nombre + (r.fecha ? " (" + String(r.fecha).slice(0, 4) + ")" : "") + " · " + (r.tipo === "serie" ? "Serie" : "Película") + " · IMDb " + r.id.toLowerCase();
+              b.addEventListener("click", function(){
+                $("pp-tipo").value = r.tipo;
+                $("pp-tmdb").value = "";
+                $("pp-imdb").value = r.id.toLowerCase();
+                $("pp-titulo").value = r.nombre;
+                if (!$("pp-categoria").value.trim()) $("pp-categoria").value = r.tipo === "serie" ? "Serie" : "Cine";
+                ppPosterElegido = (/^https:\/\//i.test(r.poster)) ? r.poster : "";
+                ppActualizarTemporada();
+                caja.classList.add("oculto");
+                caja.textContent = "";
+                toast("Listo: revisa los datos y toca «Agregar con Vimeus».");
+                fetch("https://v3-cinemeta.strem.io/meta/" + (r.tipo === "serie" ? "series" : "movie") + "/" + r.id.toLowerCase() + ".json")
+                  .then(function(resp){ if (!resp.ok) throw new Error("cinemeta meta"); return resp.json(); })
+                  .then(function(datos){
+                    var meta = (datos && datos.meta) || {};
+                    if (meta.description) $("pp-desc").value = String(meta.description).slice(0, 140);
+                    if (meta.genre && meta.genre.length && !$("pp-categoria").value.trim()) $("pp-categoria").value = String(meta.genre[0]).slice(0, 30);
+                  })
+                  .catch(function(){});
+              });
+              caja.appendChild(b);
+            });
+          })
+          .catch(function(){ caja.textContent = "No se pudo conectar con Cinemeta, prueba con TMDB o con el ID."; toast("No se pudo conectar con Cinemeta."); });
+      }
       $("pp-buscar").addEventListener("click", ppBuscarPorNombre);
-      $("pp-busqueda").addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); ppBuscarPorNombre(); } });
+      $("pp-buscar-cinemeta").addEventListener("click", ppBuscarPorNombreCinemeta);
+      $("pp-busqueda").addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); if (ppObtenerClaveTmdb()) ppBuscarPorNombre(); else ppBuscarPorNombreCinemeta(); } });
       $("pp-borrar-tmdb-key").addEventListener("click", function(){
         try { localStorage.removeItem(TMDB_LS); } catch(e){}
         $("pp-tmdb-key").value = "";
