@@ -3232,7 +3232,7 @@
         + (puede
           ? '<button type="button" data-torbox-play="' + i + '" style="padding:8px 12px;border-radius:8px;border:0;background:#d4a017;color:#000;font-weight:700;cursor:pointer">▶ Reproducir aquí</button>'
           : '<span style="padding:8px 12px;border-radius:8px;background:#333;font-size:13px">No se reproduce directo en el navegador (' + esc(s.container ? s.container.toUpperCase() : 'MKV/HEVC') + ')</span>')
-        + '<button type="button" data-torbox-vlc="' + i + '" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:#fff;cursor:pointer">Abrir en VLC / Nuvio</button>'
+        + '<a href="' + intentVlcUrl(playUrl(s)) + '" data-torbox-vlc="' + i + '" style="display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:#fff;cursor:pointer;text-decoration:none">Abrir en VLC / Nuvio</a>'
         + '<button type="button" data-torbox-copiar="' + i + '" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:#fff;cursor:pointer">Copiar enlace</button>'
         + '</div>'
         + (puede ? '' : '<div style="font-size:12px;opacity:.75;margin-top:6px">' + esc(s.externalOnlyReason || 'Ábrelo en VLC o en Nuvio, o descárgalo.') + '</div>')
@@ -3244,6 +3244,18 @@
     document.body.appendChild(fondo);
 
     function playUrl(s) { return serverUrl() + s.url; }
+    function intentVlcUrl(url) {
+      // Enlace real (<a href>) con intent de Android, que es la forma que
+      // Chrome/Brave recomienda para abrir una app desde la página: navegar
+      // con location.href al intent no abrió VLC en el teléfono. El
+      // type=video/* hace que el intent case con el filtro de video de VLC
+      // aunque la URL no termine en .mkv. Si VLC no está instalado, el
+      // fallback abre su página en Play Store en vez de bajar el archivo.
+      var sinEsquema = url.replace(/^https?:\/\//, '');
+      return 'intent://' + sinEsquema +
+        '#Intent;action=android.intent.action.VIEW;scheme=https;type=video/*;package=org.videolan.vlc;S.browser_fallback_url=' +
+        encodeURIComponent('https://play.google.com/store/apps/details?id=org.videolan.vlc') + ';end';
+    }
     fondo.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t.id === 'torbox-cerrar' || t === fondo) { fondo.remove(); return; }
@@ -3253,24 +3265,15 @@
       if (!s) return;
       if (t.hasAttribute('data-torbox-play')) { fondo.remove(); reproducirTorBox(item, s); }
       else if (t.hasAttribute('data-torbox-vlc')) {
-        // En Android, abrir la URL en una pestaña nueva NO llega a VLC:
-        // el navegador se queda con el video y lo muestra en negro
-        // porque no decodifica MKV/HEVC. Por eso en Android se abre VLC
-        // directo con un intent (paquete org.videolan.vlc); si VLC no
-        // estuviera instalado, el fallback vuelve a la URL en el navegador.
-        // En otros sistemas se abre la URL en una pestaña nueva, como antes.
+        // El botón ya es un enlace con intent de Android (<a href>); en
+        // Android se deja navegar tal cual para que el sistema abra VLC
+        // directo. Fuera de Android el intent no existe: se cancela la
+        // navegación y se abre la URL en una pestaña nueva, como antes.
         // También funciona pegándola en VLC > Medio > Abrir ubicación de red.
-        var urlVlc = playUrl(s);
-        if (/Android/i.test(navigator.userAgent)) {
-          var sinEsquema = urlVlc.replace(/^https?:\/\//, '');
-          window.location.href = 'intent://' + sinEsquema +
-            '#Intent;scheme=https;package=org.videolan.vlc;S.browser_fallback_url=' +
-            encodeURIComponent(urlVlc) + ';end';
-          avisar('Abriendo en VLC…');
-        } else {
-          window.open(urlVlc, '_blank', 'noopener');
-          avisar('Si VLC no lo abre solo, copia el enlace y pégalo en VLC > Medio > Abrir ubicación de red.');
-        }
+        if (/Android/i.test(navigator.userAgent)) { return; }
+        ev.preventDefault();
+        window.open(playUrl(s), '_blank', 'noopener');
+        avisar('Si VLC no lo abre solo, copia el enlace y pégalo en VLC > Medio > Abrir ubicación de red.');
       } else if (t.hasAttribute('data-torbox-copiar')) {
         var done = function () { avisar('Enlace TorBox copiado. Dura unas 3 horas.'); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(playUrl(s)).then(done, done);
