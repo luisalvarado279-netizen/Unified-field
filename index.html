@@ -3253,11 +3253,24 @@
       if (!s) return;
       if (t.hasAttribute('data-torbox-play')) { fondo.remove(); reproducirTorBox(item, s); }
       else if (t.hasAttribute('data-torbox-vlc')) {
-        // VLC y Nuvio no tienen un enlace directo documentado desde la
-        // web: se abre la URL del servidor en una pestaña nueva. En VLC
-        // también funciona pegándola en Medio > Abrir ubicación de red.
-        window.open(playUrl(s), '_blank', 'noopener');
-        avisar('Si VLC no lo abre solo, copia el enlace y pégalo en VLC > Medio > Abrir ubicación de red.');
+        // En Android, abrir la URL en una pestaña nueva NO llega a VLC:
+        // el navegador se queda con el video y lo muestra en negro
+        // porque no decodifica MKV/HEVC. Por eso en Android se abre VLC
+        // directo con un intent (paquete org.videolan.vlc); si VLC no
+        // estuviera instalado, el fallback vuelve a la URL en el navegador.
+        // En otros sistemas se abre la URL en una pestaña nueva, como antes.
+        // También funciona pegándola en VLC > Medio > Abrir ubicación de red.
+        var urlVlc = playUrl(s);
+        if (/Android/i.test(navigator.userAgent)) {
+          var sinEsquema = urlVlc.replace(/^https?:\/\//, '');
+          window.location.href = 'intent://' + sinEsquema +
+            '#Intent;scheme=https;package=org.videolan.vlc;S.browser_fallback_url=' +
+            encodeURIComponent(urlVlc) + ';end';
+          avisar('Abriendo en VLC…');
+        } else {
+          window.open(urlVlc, '_blank', 'noopener');
+          avisar('Si VLC no lo abre solo, copia el enlace y pégalo en VLC > Medio > Abrir ubicación de red.');
+        }
       } else if (t.hasAttribute('data-torbox-copiar')) {
         var done = function () { avisar('Enlace TorBox copiado. Dura unas 3 horas.'); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(playUrl(s)).then(done, done);
